@@ -147,6 +147,10 @@ a test secret that this box does not accept (a public secret would let anyone po
 - `systemd/d2-server.service` runs `dw2_server --port 7800 --bind 0.0.0.0 --no-auth`; `systemd/d2-bots.service` runs the elastic bot
   pool (`dw2_bot --count 4 --min 4 --max 24 --spare 2`). These are the GKE pod's own flags. The binaries are built from DEADWEIGHT_2
   (the gcc lines in `ops/docker/dw2.Dockerfile`) and installed to `/srv/games/d2/bin`. ufw: `7800/tcp`.
+- The bots pack with the opponent selected in NOCK (D2 AI Opponents): `d2-bots` runs with `--policy-file
+  /srv/games/d2/policy/active.bin`, which `d2-policy-sync.timer` (DEADWEIGHT_2 `ops/policy-sync`) refreshes every minute from IDUNA's
+  active d2 checkpoint. No active checkpoint means the file is removed and the bots pack the pool ships. The training league itself is
+  `d2-train` (DEADWEIGHT_2 `ops/training`, `training/README.md`).
 - IDUNA: `D2_SERVER_ADDR=144.202.54.81:7800` in `/etc/iduna/iduna.env`. The default was the dead GKE service name.
 - Verified: an outside `dw2_bot` connected; `scripts/d2-live-smoke.mjs https://wotan.okemily.com` passed 14/15 (a full match against
   a bot, recorded and rated, ladder). It fails one check: the stored match is missing its ship parts and round breaks (IDUNA's
