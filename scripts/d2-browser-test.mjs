@@ -7,7 +7,7 @@
 //
 // Drives the real page like a player: title -> PLAY as a guest (an IDUNA guest account is made and remembered) -> the server pairs the
 // player with a bot -> PACK (parts by key and by click, undo, the EXAMPLE ship, the wiring readout) -> READY -> the fight, answering
-// every round break on the line -> the result screen -> the match is in IDUNA's database, on the ladder, on the Matches tab and on the
+// the fight, straight through -> the result screen -> the match is in IDUNA's database, on the ladder, on the Matches tab and on the
 // player's profile. Then the same as a signed-in IDUNA player, who forfeits. Screenshots go to outdir so the look can be checked by eye.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -201,27 +201,14 @@ const G = await newPage('guest');
   await fbMove(page, 358 + 38 * 1 + 19, 290 + 38 * 0 + 19); await sleep(200);
   await page.screenshot({ path: SHOT('13-fight-inspect') });
 
-  // every round break: press OVERCHARGE / BRACE on the line
-  let breaks = 0, good = 0, perfect = 0;
+  // the fight runs straight through: no round-break timing duel ever opens
+  let breaks = 0;
   const t0 = Date.now();
   while (Date.now() - t0 < 100000 && !/Match over/.test(await pill(page))) {
-    if ((await g(page, 55)) === 1 && (await g(page, 61)) === 0) {
-      const target = await g(page, 58), rtt = await g(page, 20), start = await g(page, 60);
-      if (breaks === 0) { await sleep(400); await page.screenshot({ path: SHOT('14-round-break') }); }
-      const want = Math.max(40, target - rtt);
-      for (;;) { const now = await g(page, 2); if (now - start >= want - 12) break; await sleep(4); }
-      await page.keyboard.press(breaks % 2 === 0 ? 'o' : 'b');
-      breaks++;
-      await waitG(page, 63, (v) => v > 0, 3000);
-      const gr = await g(page, 65);
-      if (gr >= 2) good++; if (gr === 3) perfect++;
-      if (breaks === 1) { await sleep(300); await page.screenshot({ path: SHOT('15-round-result') }); }
-      await sleep(300);
-    }
+    if ((await g(page, 55)) === 1) breaks++;
     await sleep(25);
   }
-  ok(breaks >= 1, `the fight had round breaks and each was answered (${breaks})`);
-  ok(good >= Math.ceil(breaks / 2), `pressing on the line, compensated for the round trip, grades GOOD or better (${good}/${breaks} good, ${perfect} perfect)`);
+  ok(breaks === 0, 'the fight never stops for a timing duel');
   ok(await waitPill(page, /Match over/, 60000), 'the fight ends and the result screen opens');
   await sleep(1500);
   ok((await g(page, 76)) === 1 && (await g(page, 77)) === 1, 'the gateway reports the match recorded and rated');
@@ -245,7 +232,7 @@ const G = await newPage('guest');
   const m = feed.matches[0];
   ok(feed.matches.length === 1 && m.opp_kind === 'bot' && m.counted, 'the match is in the web-match feed against a bot, counted');
   const full = await api('/api/v1/d2/web-matches/' + m.id);
-  ok(full.loadout.length === G.shipN && full.rounds.length >= 1 && full.rounds.every((r) => r.target_ms >= 300), `the stored match has the packed ship (${full.loadout.length} of ${G.shipN} parts) and ${full.rounds.length} round breaks`);
+  ok(full.loadout.length === G.shipN && (full.rounds || []).length === 0, `the stored match has the packed ship (${full.loadout.length} of ${G.shipN} parts) and no round breaks`);
   const prof = await api('/api/v1/d2/players/' + G.pid);
   ok(prof.rank >= 1 && prof.player.matches === 1 && prof.recent.length === 1, 'the profile endpoint has the rank, the record and the match');
   const st = await api('/api/v1/d2/status');
