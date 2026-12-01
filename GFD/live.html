@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Spectral:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/wotan-hs.css">
+<link rel="stylesheet" href="/css/wotan-iduna.css">
+<link rel="stylesheet" href="/css/wotan-gfd.css">
+<title>Hammer World Live &mdash; WOTAN</title>
+<meta name="description" content="Hammer World Live: one hero in the GoblinFoxDragon world, played by Twitch chat. Type a command in chat and the hero does it.">
+<style>
+  /* Hammer World Live (2026-12-01, founder: "open the gates publish hamr world live to wotan"): the stream and its chat side by side,
+     the chat being the controller. Same IDUNA cream/gold page chrome as /GFD/; the player and chat are Twitch's own embeds. */
+  .hwl-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: .9rem; align-items: stretch; }
+  .hwl-frame { position: relative; border: 1px solid var(--i-gold); border-radius: 6px; overflow: hidden; background: var(--i-ink-dark);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--i-paper) 70%, transparent), 0 10px 30px rgba(40, 30, 10, .12); }
+  .hwl-video { aspect-ratio: 16 / 9; }
+  .hwl-video iframe, .hwl-chat iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .hwl-chat { min-height: 420px; }
+  .hwl-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-top: 1.2rem; }
+  .hwl-card { background: var(--i-paper); border: 1px solid color-mix(in srgb, var(--i-gold) 55%, var(--i-line) 45%); border-radius: 6px; padding: 1rem 1.1rem 1.1rem; }
+  .hwl-card h2 { font: 500 1.45rem/1.15 var(--i-display); margin: 0 0 .5rem; }
+  .hwl-card p { margin: 0 0 .6rem; color: var(--i-text); font-size: .95rem; line-height: 1.5; }
+  .hwl-card p:last-child { margin-bottom: 0; }
+  .hwl-cmds { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .92rem; }
+  .hwl-cmds code { font: 500 .86rem/1.3 ui-monospace, Menlo, Consolas, monospace; background: color-mix(in srgb, var(--i-gold) 14%, var(--i-paper) 86%);
+    border: 1px solid color-mix(in srgb, var(--i-gold) 40%, transparent); border-radius: 4px; padding: .05rem .35rem; white-space: nowrap; }
+  .hwl-cmds span { color: var(--i-muted); }
+  .hwl-note { margin-top: 1rem; font-size: .88rem; color: var(--i-muted); }
+  .hwl-note a, .hwl-card a { color: var(--i-gold-deep); }
+  @media (max-width: 960px) {
+    .hwl-grid { grid-template-columns: 1fr; }
+    .hwl-chat { min-height: 480px; }
+    .hwl-how { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="iduna gfd" data-page="live">
+<header id="wotan-nav" data-skin="gfd" data-section="live"></header>
+
+<main class="gfd-wrap" id="main">
+  <div class="gfd-head">
+    <div>
+      <p class="gfd-eyebrow">WOTAN &middot; GoblinFoxDragon &middot; On Twitch</p>
+      <h1 class="gfd-h1">Hammer World Live</h1>
+    </div>
+    <p class="gfd-sub">One hero, Zzzvvi, lives in the GoblinFoxDragon world around the clock. Chat is the controller: type a command and the hero does it.</p>
+  </div>
+
+  <div class="hwl-grid">
+    <div class="hwl-frame hwl-video">
+      <iframe id="hwl-player" title="Hammer World Live on Twitch" allowfullscreen
+              allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="hwl-frame hwl-chat">
+      <iframe id="hwl-chat" title="Hammer World Live chat (type commands here)"></iframe>
+    </div>
+  </div>
+
+  <div class="hwl-how">
+    <section class="hwl-card">
+      <h2>How it plays</h2>
+      <p>Every line in chat goes to the hero as a MUD command, in the order it arrives. No votes, no queue: whoever types next
+        decides. The game's answers come back into chat from <b>zzzvvi_bot</b> and show on the stream's log.</p>
+      <p>Lines starting with <code>!</code> are for the bot, not the hero.</p>
+    </section>
+    <section class="hwl-card">
+      <h2>Try these</h2>
+      <ul class="hwl-cmds">
+        <li><code>look</code> <span>where are we</span></li>
+        <li><code>n</code> <code>s</code> <code>e</code> <code>w</code> <span>walk</span></li>
+        <li><code>attack worm</code> <span>start a fight</span></li>
+        <li><code>magic</code> <span>the spells the hero can cast now</span></li>
+        <li><code>cast cure</code> <span>cast one</span></li>
+        <li><code>recasts</code> <span>job abilities and their timers</span></li>
+        <li><code>say hello</code> <span>talk to the world</span></li>
+      </ul>
+    </section>
+    <section class="hwl-card">
+      <h2>Play your own</h2>
+      <p>The hero is shared. Your own character, in the same world, is one click away: sign in with IDUNA and
+        <a href="/GFD/">play GoblinFoxDragon</a> in your browser. You may meet Zzzvvi out there.</p>
+      <p>Watch on Twitch itself: <a href="https://www.twitch.tv/zzzvvi" rel="noopener">twitch.tv/zzzvvi</a>.</p>
+    </section>
+  </div>
+
+  <p class="hwl-note">The stream runs on its own server: the game in a browser with no GPU, captured at 720p, with the game's own music.
+    When it is off air the player shows Twitch's offline card; chat still reaches the hero while the server is up.</p>
+</main>
+
+<script>
+  // Twitch embeds must name the page's host as their parent.
+  (function () {
+    var host = location.hostname || 'wotan.okemily.com';
+    document.getElementById('hwl-player').src = 'https://player.twitch.tv/?channel=zzzvvi&parent=' + encodeURIComponent(host) + '&muted=true';
+    document.getElementById('hwl-chat').src = 'https://www.twitch.tv/embed/zzzvvi/chat?parent=' + encodeURIComponent(host);
+  })();
+</script>
+<script src="/js/iduna-sso.js"></script>
+<script src="/js/wotan-nav.js"></script>
+<script src="/js/cookie-consent.js"></script>
+</body>
+</html>

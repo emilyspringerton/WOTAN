@@ -10,6 +10,8 @@ here). Plain static HTML/CSS/JS, no build step. See `CLAUDE.md` for status and r
 
 **Play GoblinFoxDragon in the browser (2026-10-16):** `/GFD/` is a web terminal for the GFD MUD -- PARENA compiled to wasm for the terminal, IDUNA SSO for login, the MUD's own name-creation flow for new characters. It has its own tab in the top menu; the Hat Store links straight to it when an account has no character yet. See `CLAUDE.md`'s `GFD/` entry for architecture and honest limits.
 
+**Hammer World Live (2026-12-01):** `/GFD/live.html` is the public page for the Twitch Plays stream: the `zzzvvi` player and its chat side by side (Twitch's own embeds, `parent` set to the page's host), how chat drives the shared hero (every line is a MUD command, in order; `!` lines are the bot's), a few commands to start with, and a link to play your own character at `/GFD/`. A tab in the GFD nav and a card on the home page. The stream itself runs on the game box (PARENA `ops/hammer_world_live/`). Not verified on Safari or a phone.
+
 **Look**: BRAWLPIT "neon brutalist" art direction (2026-09-24) — near-black violet background,
 violet primary accent, a gold secondary accent, one shared stylesheet (`css/wotan-theme.css`)
 across every page. Dark-only by design.

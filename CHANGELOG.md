@@ -1,3 +1,7 @@
+## 2026-12-01
+
+- feat(gfd): **Hammer World Live is public on WOTAN** (founder: "open the gates publish hamr world live to wotan"): `/GFD/live.html` (the `zzzvvi` Twitch player and chat, how chat plays the hero, starter commands, a link to play your own character), a `Hammer World Live` tab in the GFD nav, a card on the home page.
+
 ## 2026-11-28
 
 - ci(deploy): **auto-deploy of wotan.okemily.com to the WOTAN box** (the Artifact Registry deploy.yml was dead with GCP). Each push builds the DEADWEIGHT web client, packs the site and ships it over a forced-command SSH key; the receiver (WOTAN/ops/deploy/static-receive.sh) swaps /var/www/wotan, probes it and restores the previous release on failure. New: ops/deploy/ (receivers, setup.sh).

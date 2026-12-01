@@ -63,6 +63,7 @@
     ],
     gfd: [
       ['play', 'Play', '/GFD/'],
+      ['live', 'Hammer World Live', '/GFD/live.html'],
       ['store', 'Hat Store', '/store.html'],
       ['studio', 'Hat Studio', '/hat-studio.html']
     ],
