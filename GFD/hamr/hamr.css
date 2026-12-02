@@ -1,0 +1,5 @@
+/* Hamr World on WOTAN: the SHANKPHONE page minus the phone. Only SURVIVAL (the game) shows; the app's other screens need the
+   Android shell (raw sockets, USB), so their tabs and the way back to the garage are hidden here. */
+#wotan-nav, #tabs, #btn-survival-exit, #net-pill { display: none !important; }
+#brand .hw-back { color: inherit; opacity: .7; text-decoration: none; margin-right: .6em; font-weight: 400; }
+#brand .hw-back:hover { opacity: 1; text-decoration: underline; }

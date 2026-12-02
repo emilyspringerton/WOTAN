@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Hamr World &mdash; GoblinFoxDragon &mdash; WOTAN</title>
+<meta name="description" content="Hamr World: the GoblinFoxDragon MUD with its 3D GUI, in your browser. Sign in with IDUNA to play your own character; signed out, the Meadow plays offline.">
+<link rel="stylesheet" href="hamr.css">
+<link rel="stylesheet" href="netkit.css">
+</head>
+<body data-site="wotan">
+<!-- WOTAN: SHANKPIT apps/netkit/index.html, copied for Hamr World (2026-12-02). The wotan site marker makes nk-host.js open straight
+     into SURVIVAL and sign in with WOTAN's shared IDUNA session; wotan-nav.js (hidden mount) takes the sign-in back. -->
+<header id="wotan-nav" data-skin="gfd" data-section="hamr" hidden></header>
+<!-- The markup and styling of the SHANKPHONE (SHANKPIT Netkit; founder 2026-11-26: "the shankpit net kit can be the shankphone"). There is no logic here and no hand-written JavaScript: nk-host.js (and the three
+     .wasm files) are generated from PARENA by PARENA/scripts/build_netkit_web.sh. The ids below are the contract with that host. -->
+<header id="bar">
+  <div id="brand"><a href="/GFD/" class="hw-back" title="Back to GoblinFoxDragon on WOTAN">&larr; WOTAN</a> HAMR <b>WORLD</b></div>
+  <div id="net-pill" class="pill">starting&hellip;</div>
+</header>
+
+<nav id="tabs">
+  <button id="tab-garage" data-tab="garage" class="on">Garage</button>
+  <button id="tab-devices" data-tab="devices">Devices</button>
+  <button id="tab-ssh" data-tab="ssh" hidden>Terminal</button>
+  <button id="tab-vnc" data-tab="vnc" hidden>Screen</button>
+  <button id="tab-files" data-tab="files" hidden>Files</button>
+  <button id="tab-drive" data-tab="drive">USB</button>
+  <button id="tab-arcade" data-tab="arcade">Arcade</button>
+  <button id="tab-survival" data-tab="survival">Survival</button>
+  <button id="tab-gfd" data-tab="gfd">GFD</button>
+  <button id="tab-dj" data-tab="dj">DJ</button>
+</nav>
+
+<div id="banner" class="banner" hidden role="alert">
+  <span id="banner-text"></span>
+  <button id="banner-close" aria-label="Dismiss">Dismiss</button>
+</div>
+
+<main>
+  <!-- ======================= garage (the flat-mode hub: every function is an object you tap) ======================= -->
+  <section id="view-garage">
+    <div id="garage-floor">
+      <canvas id="garage-cables" aria-hidden="true"></canvas>
+      <div id="garage-objects"></div>
+    </div>
+  </section>
+
+  <!-- ======================= devices ======================= -->
+  <section id="view-devices" hidden>
+    <p id="devices-hint" class="hint accent" hidden></p>
+    <div class="toolbar">
+      <button id="btn-scan" class="primary">Scan</button>
+      <input id="scan-cidr" placeholder="auto: this network" inputmode="decimal" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Network range to scan">
+    </div>
+    <div id="scan-status" class="muted">Not scanned yet</div>
+    <progress id="scan-bar" value="0" max="1" hidden></progress>
+    <p id="empty-hint" class="hint">No devices yet. Tap <b>Scan</b> to look for devices on this network.</p>
+    <ul id="device-list" class="list"></ul>
+
+    <section id="saved-box" hidden>
+      <h2>Saved</h2>
+      <ul id="saved-list" class="list"></ul>
+    </section>
+
+    <details id="manual">
+      <summary>Connect to something else</summary>
+      <div class="form">
+        <label>What
+          <select id="m-proto">
+            <option value="ssh">SSH (a terminal)</option>
+            <option value="vnc">Screen (VNC, view only)</option>
+            <option value="smb">Files (Windows sharing, read only)</option>
+          </select>
+        </label>
+        <label>Host <input id="m-host" placeholder="192.168.4.1 or a name" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+        <label>Port <input id="m-port" value="22" inputmode="numeric" autocomplete="off"></label>
+        <div class="row">
+          <button id="btn-m-connect" class="primary">Connect</button>
+          <button id="btn-m-ping">Ping</button>
+          <button id="btn-m-check">Port check</button>
+        </div>
+        <div id="tool-out" class="tool" hidden></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ======================= terminal ======================= -->
+  <section id="view-ssh" hidden>
+    <div class="viewbar">
+      <span id="ssh-title" class="title">Terminal</span>
+      <span class="grow"></span>
+      <button id="btn-copy">Copy</button>
+      <button id="btn-paste">Paste</button>
+      <button id="btn-ssh-close" class="danger">Disconnect</button>
+    </div>
+    <div id="term-wrap">
+      <canvas id="term-canvas" width="800" height="544" aria-label="Terminal"></canvas>
+      <textarea id="term-ime" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Keyboard input"></textarea>
+      <button id="btn-term-live" class="primary" hidden title="Back to the newest output">&darr; Live</button>
+    </div>
+    <div id="keybar" role="toolbar" aria-label="Extra keys">
+      <button data-key="bash" title="Start Git Bash (C:\Program Files\Git) in this session">Bash</button>
+      <button data-key="esc">Esc</button>
+      <button data-key="tab">Tab</button>
+      <button id="key-ctrl" data-key="ctrl">Ctrl</button>
+      <button id="key-alt" data-key="alt">Alt</button>
+      <button data-key="up">Up</button>
+      <button data-key="down">Down</button>
+      <button data-key="left">Left</button>
+      <button data-key="right">Right</button>
+      <button data-key="home">Home</button>
+      <button data-key="end">End</button>
+      <button data-key="pgup">PgUp</button>
+      <button data-key="pgdn">PgDn</button>
+      <button data-key="del">Del</button>
+      <button data-key="pipe">|</button>
+      <button data-key="tilde">~</button>
+      <button data-key="slash">/</button>
+      <button data-key="dash">-</button>
+      <button data-key="under">_</button>
+      <button data-key="histup" title="Scroll the screen history up">Hist up</button>
+      <button data-key="histdn" title="Scroll the screen history down">Hist down</button>
+    </div>
+  </section>
+
+  <!-- ======================= screen (VNC, view only) ======================= -->
+  <section id="view-vnc" hidden>
+    <div class="viewbar">
+      <span id="vnc-title" class="title">Screen</span>
+      <span class="badge" title="This app only watches: it never sends a key or a mouse movement">view only</span>
+      <span class="grow"></span>
+      <button id="btn-fit">Fit</button>
+      <button id="btn-1to1">1:1</button>
+      <button id="btn-vnc-close" class="danger">Close</button>
+    </div>
+    <div id="vnc-wrap"><canvas id="vnc-canvas" width="16" height="16" aria-label="Remote screen"></canvas></div>
+  </section>
+
+  <!-- ======================= files (Windows file sharing, SMB, read only) ======================= -->
+  <section id="view-files" hidden>
+    <div class="viewbar">
+      <button id="btn-files-up">Up</button>
+      <span id="files-title" class="title">Files</span>
+      <span class="badge" title="This app only reads: it never changes, adds or deletes a file">read only</span>
+      <span class="grow"></span>
+      <button id="btn-files-close" class="danger">Close</button>
+    </div>
+    <div id="files-where" class="muted"></div>
+    <pre id="files-preview" class="preview" hidden></pre>
+    <ul id="files-list" class="list"></ul>
+  </section>
+
+  <!-- ======================= drive (a USB drive plugged into the tablet: files, a text editor, the VNC kit) ======================= -->
+  <section id="view-drive" hidden>
+    <div id="drive-bar" class="viewbar">
+      <button id="btn-drive-up" hidden>Up</button>
+      <span id="drive-title" class="title">USB drive</span>
+      <span class="grow"></span>
+      <button id="btn-drive-pick" class="primary">Choose USB drive</button>
+    </div>
+    <div id="drive-files">
+      <div id="drive-where" class="muted"></div>
+      <div class="toolbar">
+        <button id="btn-drive-new">New file</button>
+        <button id="btn-drive-kit">VNC kit for a PC with no screen</button>
+      </div>
+      <div id="drive-newrow" class="toolbar" hidden>
+        <input id="drive-newname" placeholder="name, e.g. notes.txt or run.bat" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="New file name">
+        <button id="drive-newgo" class="primary">Create</button>
+      </div>
+      <ul id="drive-list" class="list"></ul>
+    </div>
+
+    <div id="drive-kit" hidden>
+      <div class="viewbar"><span class="title">VNC kit</span><span class="grow"></span><button id="btn-kit-close">Back</button></div>
+      <p class="muted">Writes <b>setup.bat</b>, <b>setup.conf</b> and <b>NETKIT.TXT</b> onto the drive. On the Windows PC, setup.bat installs
+        the TightVNC server, opens the firewall for the local network and says each step out loud, so you can run it with only a keyboard.</p>
+      <div class="form">
+        <label>VNC password (up to 8 characters; the tablet uses it to watch the screen)
+          <input id="kit-pass" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+        <p id="kit-pw-note" class="muted"></p>
+        <label class="check"><input id="kit-private" type="checkbox"> Switch the PC's network from Public to Private</label>
+        <button id="btn-kit-write" class="primary">Write the kit to the drive</button>
+        <p id="kit-out" class="accent"></p>
+      </div>
+      <h2>On the PC (no screen needed)</h2>
+      <ol class="steps">
+        <li>Plug the drive in. Wait 10 seconds.</li>
+        <li>Press <kbd>Windows</kbd>+<kbd>R</kbd> (Apple keyboard: <kbd>Command</kbd>+<kbd>R</kbd>). Wait 2 seconds.</li>
+        <li>Type this line exactly:<pre id="kit-run" class="runline"></pre></li>
+        <li>Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> (runs it as administrator). Wait 3 seconds.</li>
+        <li>Press <kbd>Alt</kbd>+<kbd>Y</kbd> (Yes to the permission prompt).</li>
+        <li>Listen: "Netkit setup started", each step, then "VNC is ready" and the address, or "Setup failed". Turn the volume up first.</li>
+        <li>Afterwards: Devices, Scan (the PC shows port 5900), or plug the drive back in here and open <b>vnc-log.txt</b>.</li>
+      </ol>
+      <p class="muted">The PC needs the internet once, to download TightVNC, unless its installer is on the drive. The password is written into
+        setup.conf: delete that file when you are done.</p>
+    </div>
+
+    <div id="ed" hidden>
+      <div class="viewbar">
+        <button id="btn-ed-close">Files</button>
+        <span id="ed-name" class="title"></span>
+        <span id="ed-state" class="badge"></span>
+        <span class="grow"></span>
+        <button id="btn-ed-eol" title="Line ends the file is saved with"></button>
+        <button id="btn-ed-find">Find</button>
+        <button id="btn-ed-undo">Undo</button>
+        <button id="btn-ed-save" class="primary">Save</button>
+      </div>
+      <div id="ed-findbar" class="toolbar" hidden>
+        <input id="ed-find" placeholder="find" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Find">
+        <button id="ed-find-next">Next</button>
+      </div>
+      <div id="ed-msg" class="muted"></div>
+      <div id="ed-view" aria-label="Text"><div id="ed-sizer"></div><pre id="ed-text"></pre><span id="ed-measure" aria-hidden="true">00000000000000000000</span></div>
+      <textarea id="ed-ime" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Keyboard input"></textarea>
+      <div id="ed-keys" role="toolbar" aria-label="Editing keys">
+        <button data-ek="shift">Select</button>
+        <button data-ek="1">Left</button>
+        <button data-ek="2">Right</button>
+        <button data-ek="3">Up</button>
+        <button data-ek="4">Down</button>
+        <button data-ek="5">Home</button>
+        <button data-ek="6">End</button>
+        <button data-ek="11">PgUp</button>
+        <button data-ek="12">PgDn</button>
+        <button data-ek="10">Tab</button>
+        <button data-ek="8">Del</button>
+        <button data-ek="13">All</button>
+        <button data-ek="15">Top</button>
+        <button data-ek="16">Bottom</button>
+      </div>
+      <div id="ed-pos" class="muted"></div>
+    </div>
+  </section>
+
+  <!-- ======================= arcade (BRAWLPIT, WebAssembly, inside this page) ======================= -->
+  <section id="view-arcade" hidden>
+    <div class="viewbar">
+      <button id="btn-arcade-exit">Back to garage</button>
+      <span class="title">BRAWLPIT</span>
+      <span class="grow"></span>
+      <span class="badge" title="BRAWLPIT runs as WebAssembly, loaded from this app">WebAssembly</span>
+    </div>
+    <div id="arc-stage">
+      <canvas id="bp-canvas" width="960" height="540" tabindex="0" aria-label="BRAWLPIT"></canvas>
+      <p id="arcade-msg" class="hint" hidden></p>
+    </div>
+    <div id="arc-pad" role="group" aria-label="Touch controls">
+      <div class="pad-cluster pad-move">
+        <button data-bp="3" class="pb pb-up" aria-label="Up">&#9650;</button>
+        <button data-bp="1" class="pb pb-left" aria-label="Left">&#9664;</button>
+        <button data-bp="2" class="pb pb-right" aria-label="Right">&#9654;</button>
+        <button data-bp="4" class="pb pb-down" aria-label="Down">&#9660;</button>
+      </div>
+      <div class="pad-cluster pad-menu">
+        <button data-bp="11" class="pb pb-small">Back</button>
+        <button data-bp="9" class="pb pb-small">Pause</button>
+        <button data-bp="10" class="pb pb-small">OK</button>
+      </div>
+      <div class="pad-cluster pad-act">
+        <button data-bp="5" class="pb pb-jump">Jump</button>
+        <button data-bp="6" class="pb pb-attack">Attack</button>
+        <button data-bp="7" class="pb pb-shield">Shield</button>
+        <button data-bp="8" class="pb pb-special">Special</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= survival (SHANKPIT SURVIVAL: the shankpit-460 PARENA engine + the CITY level + the survival mods) ======================= -->
+  <section id="view-survival" hidden>
+    <div class="viewbar">
+      <button id="btn-survival-exit">Back to garage</button>
+      <span class="title">SURVIVAL</span>
+      <span class="grow"></span>
+      <button id="btn-sv-gfd" aria-controls="sv-gfd" aria-expanded="false" hidden title="Retired 2026-11-30: zones change at their edges, attack is the bars and a click, Fish is bar 1 slot 0, everything else is the chat">GFD</button>
+      <button id="btn-sv-chat" aria-controls="sv-chat" aria-expanded="false" title="Show or hide the chat pane (/ jumps into it): type any GoblinFoxDragon command">Chat</button>
+      <span id="sv-badge" class="badge" title="SURVIVAL runs as WebAssembly built from PARENA, loaded from this app. Offline it needs no network; with a live GoblinFoxDragon connection its telecrystals are decided by the server">offline</span>
+    </div>
+    <div id="sv-stage">
+      <canvas id="sv-canvas" width="640" height="360" tabindex="0" aria-label="SHANKPIT SURVIVAL: drag to look"></canvas>
+      <p id="survival-msg" class="hint" hidden></p>
+      <div id="sv-tip" role="tooltip" hidden></div>
+      <!-- New Handington: the building the hero stands at (nk_host_town.prn) -->
+      <div id="sv-town" role="dialog" aria-labelledby="sv-town-name" hidden>
+        <div class="ttitle"><b id="sv-town-name"></b><button id="btn-sv-town-x" type="button" aria-label="Close">&#215;</button></div>
+        <p id="sv-town-sub" class="muted"></p>
+        <div id="sv-town-body"></div>
+      </div>
+      <div id="sv-gfd" hidden>
+        <div class="gtitle"><b id="sv-room">GoblinFoxDragon</b><span id="sv-zone" class="muted"></span></div>
+        <div class="gbars">
+          <div class="gbar hp"><i id="sv-hp"></i><span id="sv-hp-t"></span></div>
+          <div class="gbar mp"><i id="sv-mp"></i><span id="sv-mp-t"></span></div>
+          <div class="gbar tp"><i id="sv-tp"></i><span id="sv-tp-t"></span></div>
+        </div>
+        <div id="sv-here" role="group" aria-label="Who is here (tap to target)"></div>
+        <div id="sv-gcontrols">
+          <div id="sv-compass" role="group" aria-label="Move: leaving the zone by an edge does the same">
+            <button data-gb="5" id="sg-5" class="gk-up">Up</button><button data-gb="1" id="sg-1" class="gk-n">N</button><button data-gb="6" id="sg-6" class="gk-dn">Down</button>
+            <button data-gb="4" id="sg-4" class="gk-w">W</button><span class="gk-c" aria-hidden="true">&#9673;</span><button data-gb="3" id="sg-3" class="gk-e">E</button>
+            <button data-gb="2" id="sg-2" class="gk-s">S</button>
+          </div>
+          <div id="sv-actions" role="group" aria-label="Actions">
+            <button data-gb="12" id="sg-12" class="gb-hot">Attack</button><button data-gb="13" id="sg-13">Stop</button><button data-gb="14" id="sg-14">WS</button><button data-gb="7" id="sg-7">Look</button><button data-gb="8" id="sg-8">Status</button><button data-gb="9" id="sg-9">Bag</button><button data-gb="10" id="sg-10">Map</button><button data-gb="11" id="sg-11">Who</button><button data-gb="19" id="sg-19">Mobs</button><button data-gb="16" id="sg-16">Loot</button><button data-gb="17" id="sg-17">Mine</button><button data-gb="18" id="sg-18">Fish</button><button data-gb="20" id="sg-20">Party</button><button data-gb="15" id="sg-15">Home</button>
+          </div>
+        </div>
+      </div>
+      <div id="sv-chat" hidden>
+        <div id="sv-link">
+          <span id="sv-who">Not connected to GoblinFoxDragon</span>
+          <button id="btn-sv-sso" type="button">Sign in with IDUNA</button>
+          <button id="btn-sv-connect" type="button" hidden>Connect</button>
+        </div>
+        <div id="sv-log" aria-live="polite" aria-label="GoblinFoxDragon chat log"></div>
+        <form id="sv-chat-form" autocomplete="off">
+          <input id="sv-chat-input" type="text" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="/ to chat: say hi, /cast fire &lt;t&gt;, look ..." aria-label="GoblinFoxDragon command">
+          <button type="submit">Send</button>
+        </form>
+      </div>
+      <div id="sv-stick" role="group" aria-label="Move"><span id="sv-knob"></span></div>
+      <div id="sv-zoom" role="group" aria-label="Camera zoom">
+        <button data-sv="9" class="pb pb-small" aria-label="Zoom out (third person)">Zoom -</button>
+        <button data-sv="10" class="pb pb-small" aria-label="Zoom in (first person)">Zoom +</button>
+      </div>
+      <div id="sv-pad" role="group" aria-label="Touch controls">
+        <button data-sv="5" class="pb pb-small" aria-label="Next weapon">Weapon</button>
+        <button data-sv="3" class="pb pb-small">Reload</button>
+        <button data-sv="4" class="pb pb-small" aria-label="Ability">Ability</button>
+        <button data-sv="2" class="pb pb-small">Crouch</button>
+        <button data-sv="7" class="pb pb-small" aria-label="Build a barricade (5 wood)">Build</button>
+        <button data-sv="8" class="pb pb-small" aria-label="Teleport: cast while standing in a crystal ring">Teleport</button>
+        <button data-sv="1" class="pb">Jump</button>
+        <button data-sv="6" class="pb pb-fire">Fire</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= DJ (the live MIXFORGE booth; nk_host_dj.prn) ======================= -->
+  <section id="view-dj" hidden>
+    <div id="dj-bar">
+      <span><b>MIXFORGE</b> <span class="muted">Take a seat, then press Go on air. To hear it on a computer, open
+        mixforge.okemily.com and join the same room.</span></span>
+      <button id="btn-dj-reload" title="Reload the booth (drops your seat and anything on air)">Reload</button>
+    </div>
+    <iframe id="dj-frame" title="MIXFORGE DJ booth" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+  </section>
+
+  <!-- ======================= GoblinFoxDragon (the MUD with a GUI; nk_gfd.prn decides, nk_host_gfd.prn paints) ======================= -->
+  <section id="view-gfd" hidden>
+    <div id="gfd-connect">
+      <div class="gfd-card">
+        <h2>GoblinFoxDragon</h2>
+        <p class="muted">A persistent-world MUD. Sign in with IDUNA to keep your character, or try it as a guest.</p>
+        <p id="gfd-who" class="muted"></p>
+        <div class="row">
+          <button id="btn-gfd-sso" class="primary">Sign in with IDUNA</button>
+          <button id="btn-gfd-resume" class="primary" hidden>Play</button>
+          <button id="btn-gfd-signout" hidden>Sign out</button>
+        </div>
+        <h2>Or as a guest</h2>
+        <p class="muted">No login, nothing is kept: a fresh level 1 each time. Guests cannot chat or trade.</p>
+        <div class="row">
+          <input id="gfd-name" placeholder="a name, 2-20 letters or digits" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Guest name">
+          <button id="btn-gfd-guest">Play as guest</button>
+        </div>
+        <p id="gfd-note" class="accent"></p>
+      </div>
+    </div>
+    <div id="gfd-play" hidden>
+      <div id="gfd-top">
+        <div class="gfd-title"><b id="gfd-room">GoblinFoxDragon</b><span id="gfd-zone" class="muted"></span></div>
+        <button id="btn-gfd-leave" class="danger">Leave</button>
+      </div>
+      <!-- two panes: the terminal on the left, the mob buttons in a column on the right, the divider drags (2026-11-30) -->
+      <div id="gfd-split">
+        <div id="gfd-log" aria-live="polite"></div>
+        <div id="gfd-split-bar" role="separator" aria-orientation="vertical" aria-label="Drag to resize the panes"></div>
+        <div id="gfd-here" role="group" aria-label="Who is here (tap to target)"></div>
+      </div>
+      <!-- HP/MP/TP sit at the bottom, under the panes, so health is where the thumbs are (SUN-X3) -->
+      <div class="gfd-bars">
+        <div class="gbar hp"><i id="gfd-hp"></i><span id="gfd-hp-t"></span></div>
+        <div class="gbar mp"><i id="gfd-mp"></i><span id="gfd-mp-t"></span></div>
+        <div class="gbar tp"><i id="gfd-tp"></i><span id="gfd-tp-t"></span></div>
+      </div>
+      <div id="gfd-controls">
+        <div id="gfd-compass" role="group" aria-label="Move">
+          <button data-gb="5" id="gb-5" class="gk-up">Up</button><button data-gb="1" id="gb-1" class="gk-n">N</button><button data-gb="6" id="gb-6" class="gk-dn">Down</button>
+          <button data-gb="4" id="gb-4" class="gk-w">W</button><span class="gk-c" aria-hidden="true">&#9673;</span><button data-gb="3" id="gb-3" class="gk-e">E</button>
+          <button data-gb="2" id="gb-2" class="gk-s">S</button>
+        </div>
+        <div id="gfd-actions" role="group" aria-label="Actions">
+          <button data-gb="12" id="gb-12" class="gb-hot">Attack</button><button data-gb="13" id="gb-13">Stop</button><button data-gb="14" id="gb-14">WS</button><button data-gb="7" id="gb-7">Look</button><button data-gb="8" id="gb-8">Status</button><button data-gb="9" id="gb-9">Bag</button><button data-gb="10" id="gb-10">Map</button><button data-gb="11" id="gb-11">Who</button><button data-gb="19" id="gb-19">Mobs</button><button data-gb="16" id="gb-16">Loot</button><button data-gb="17" id="gb-17">Mine</button><button data-gb="18" id="gb-18">Fish</button><button data-gb="20" id="gb-20">Party</button><button data-gb="15" id="gb-15">Home</button>
+        </div>
+      </div>
+      <form id="gfd-form" autocomplete="off">
+        <input id="gfd-input" placeholder="type a command (say hello, equip, shop...)" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Command">
+        <button class="primary">Send</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= connect ======================= -->
+<div id="dlg-connect" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="c-title">
+  <div class="card">
+    <h2 id="c-title">Connect</h2>
+    <label>Host <input id="c-host" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>Port <input id="c-port" inputmode="numeric" autocomplete="off"></label>
+    <label id="c-user-row">User <input id="c-user" autocapitalize="off" autocomplete="username" spellcheck="false"></label>
+    <label>Password <input id="c-pass" type="password" autocomplete="current-password"></label>
+    <p id="c-note" class="muted"></p>
+    <label class="check"><input id="c-save" type="checkbox"> Remember on this device (stored encrypted)</label>
+    <div id="c-error" class="error"></div>
+    <div class="row">
+      <button id="c-go" class="primary">Connect</button>
+      <button id="c-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= name a device ======================= -->
+<div id="dlg-name" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="n-title">
+  <div class="card">
+    <h2 id="n-title">Name this device</h2>
+    <p id="n-what" class="muted"></p>
+    <label>Name <input id="n-label" maxlength="31" placeholder="e.g. Garage Pi" autocapitalize="words" autocomplete="off" spellcheck="false"></label>
+    <p class="muted">Kept on this tablet and shown every time this device turns up in a scan.</p>
+    <div class="row">
+      <button id="n-save" class="primary">Save</button>
+      <button id="n-clear">Remove name</button>
+      <button id="n-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= trust this device? ======================= -->
+<div id="dlg-hostkey" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="hk-title">
+  <div class="card">
+    <h2 id="hk-title">Trust this device?</h2>
+    <p class="muted">You are connecting to <b id="hk-host"></b> for the first time.</p>
+    <p>Its fingerprint:</p>
+    <code id="hk-fp" class="fp"></code>
+    <p id="hk-note" class="muted"></p>
+    <div class="row">
+      <button id="hk-trust" class="primary">Trust and log in</button>
+      <button id="hk-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/iduna-sso.js"></script>
+<script src="/js/wotan-nav.js"></script>
+<script type="module" src="nk-host.js"></script>
+</body>
+</html>

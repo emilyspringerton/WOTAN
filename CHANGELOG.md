@@ -1,3 +1,8 @@
+## 2026-12-02
+
+- feat(gfd): **Hamr World, the GoblinFoxDragon GUI, playable on WOTAN** at `/GFD/hamr/` (founder: "lets get Hamr worldd the gui for GFD lets post it to WOTAN"): the SHANKPHONE's SURVIVAL in the browser, signed in with the shared WOTAN IDUNA session (PARENA netkit host: `data-site="wotan"`). A `Hamr World` tab in the GFD nav and the home page card now point here.
+- remove(gfd): **Hammer World Live taken down** (founder: "take down HAMR WORLD LIVE that account got a twitch ban"): `/GFD/live.html` deleted, its nav tab and home card replaced.
+
 ## 2026-12-01
 
 - feat(gfd): **Hammer World Live is public on WOTAN** (founder: "open the gates publish hamr world live to wotan"): `/GFD/live.html` (the `zzzvvi` Twitch player and chat, how chat plays the hero, starter commands, a link to play your own character), a `Hammer World Live` tab in the GFD nav, a card on the home page.
