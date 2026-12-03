@@ -1,5 +1,6 @@
 ## 2026-12-03
 
+- feat(gfd): **the other heroes in Hamr World are Tab targetable** (PARENA 198ee7b): `survival.wasm` and `nk-host.js` rebuilt (`?v=2026-12-03-target`). Tab now rings the drawn peers as well as the mobs, and an ally spell from the kit on a selected hero goes out by name (`cast refresh Zzzvvi`), which the server resolves in the zone -- the same thing chat did. PARENA `tests/shankpit_survival_target_test.mjs` 9/9; all 16 survival suites pass (475).
 - fix(gfd): **Refresh's cast animation plays in Hamr World** (PARENA 143c8a2, 90474d8): the animation and its low-key synth cues were committed in PARENA but `/GFD/hamr/survival.wasm` still predated them (00:10 vs 04:49), so the page ran the old cast code. `survival.wasm` rebuilt with `build_shankpit_survival_wasm.sh` and checked with `tests/shankpit_survival_refresh_test.mjs` (21/21). `nk-host.js` unchanged.
 
 ## 2026-12-02
