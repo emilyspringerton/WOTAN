@@ -1,3 +1,7 @@
+## 2026-12-03
+
+- fix(gfd): **Refresh's cast animation plays in Hamr World** (PARENA 143c8a2, 90474d8): the animation and its low-key synth cues were committed in PARENA but `/GFD/hamr/survival.wasm` still predated them (00:10 vs 04:49), so the page ran the old cast code. `survival.wasm` rebuilt with `build_shankpit_survival_wasm.sh` and checked with `tests/shankpit_survival_refresh_test.mjs` (21/21). `nk-host.js` unchanged.
+
 ## 2026-12-02
 
 - feat(gfd): **Hamr World, the GoblinFoxDragon GUI, playable on WOTAN** at `/GFD/hamr/` (founder: "lets get Hamr worldd the gui for GFD lets post it to WOTAN"): the SHANKPHONE's SURVIVAL in the browser, signed in with the shared WOTAN IDUNA session (PARENA netkit host: `data-site="wotan"`). A `Hamr World` tab in the GFD nav and the home page card now point here.
