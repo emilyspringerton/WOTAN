@@ -10,6 +10,8 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
   workflow_dispatch: {}
+  repository_dispatch:
+    types: [parena-build-passed]
 
 concurrency:
   group: ${{ github.workflow }}-deploy
