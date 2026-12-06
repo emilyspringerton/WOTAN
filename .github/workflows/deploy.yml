@@ -39,6 +39,13 @@ jobs:
           repository: emilyspringerton/DEADWEIGHT
           path: DEADWEIGHT-src
 
+
+      # Pull PARENA so WOTAN builds fresh Hamr World / Shankpit Survival WASM artifacts from main.
+      - uses: actions/checkout@v4
+        with:
+          repository: emilyspringerton/PARENA
+          path: PARENA-src
+      
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -46,13 +53,28 @@ jobs:
       - name: Build DEADWEIGHT web client
         run: sudo apt-get update && sudo apt-get install -y clang lld && DEADWEIGHT-src/scripts/build-web.sh "$RUNNER_TEMP/dw-web"
 
+      - name: Build Shankpit Survival WASM (hamr world)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shankpit"
+          chmod +x PARENA-src/scripts/build_shankpit_survival_wasm.sh PARENA-src/scripts/build_shankpit460_wasm.sh
+          PARENA-src/scripts/build_shankpit_survival_wasm.sh "$RUNNER_TEMP/shankpit/shankpit-survival.wasm"
+          test -s "$RUNNER_TEMP/shankpit/shankpit-survival.wasm"
+          ls -lh "$RUNNER_TEMP/shankpit/shankpit-survival.wasm"
+
       - name: Pack the site (tracked files minus ops, scripts, workflows and docs; DEADWEIGHT/ from the fresh build)
         run: |
           set -euo pipefail
           site="$RUNNER_TEMP/site"; mkdir -p "$site"
           git ls-files -z -- . ':(exclude)ops' ':(exclude)scripts' ':(exclude).github' ':(exclude)*.md' ':(exclude).gitignore' \
             | xargs -0 -r tar cf - | tar xf - -C "$site"
-          rm -rf "$site/DEADWEIGHT" && mkdir -p "$site/DEADWEIGHT" && cp -r "$RUNNER_TEMP/dw-web"/. "$site/DEADWEIGHT/"
+
+          rm -rf "$site/DEADWEIGHT" && mkdir -p "$site/DEADWEIGHT"
+          cp -r "$RUNNER_TEMP/dw-web"/. "$site/DEADWEIGHT/"
+
+          rm -rf "$site/shankpit" && mkdir -p "$site/shankpit"
+          cp "$RUNNER_TEMP/shankpit/shankpit-survival.wasm" "$site/shankpit/shankpit-survival.wasm"
+
           git rev-parse HEAD > "$site/REVISION"
           test -f "$site/index.html"
           tar -czf "$RUNNER_TEMP/site.tgz" -C "$site" .
