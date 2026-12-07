@@ -48,7 +48,8 @@ jobs:
       
       - uses: actions/setup-node@v4
         with:
-        
+          node-version: '20'
+          
       - name: Install WASM build toolchain
         run: |
           set -euo pipefail
