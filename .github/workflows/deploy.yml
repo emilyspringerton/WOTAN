@@ -54,16 +54,16 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y clang lld llvm-18
+          sudo apt-get install -y clang lld lld-18 llvm-18
           LLVM_BIN_DIR="/usr/lib/llvm-18/bin"
-          test -d "$LLVM_BIN_DIR" || LLVM_BIN_DIR="$(dirname "$(command -v opt)")"
+          rm -rf /home/runner/.local/opt/llvm-toolchain/usr/lib/llvm-18/bin
           mkdir -p /home/runner/.local/opt/llvm-toolchain/usr/lib/llvm-18
-          ln -sfn "$LLVM_BIN_DIR" /home/runner/.local/opt/llvm-toolchain/usr/lib/llvm-18/bin
+          ln -s "$LLVM_BIN_DIR" /home/runner/.local/opt/llvm-toolchain/usr/lib/llvm-18/bin
 
       - name: Build DEADWEIGHT web client
-        run: sudo apt-get update && sudo apt-get install -y clang lld && DEADWEIGHT-src/scripts/build-web.sh "$RUNNER_TEMP/dw-web"
+        run: DEADWEIGHT-src/scripts/build-web.sh "$RUNNER_TEMP/dw-web"
 
-      - name: Build Shankpit Survival WASM (hamr world)
+      - name: Build Shankpit Survival WASM
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/shankpit"
