@@ -52,15 +52,15 @@ jobs:
 
       - name: Install WASM build toolchain
         run: |
-set -euo pipefail
-        set -euo pipefail
+          set -euo pipefail
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y clang lld llvm-18
           LLVM_BIN_DIR="/usr/lib/llvm-18/bin"
           test -d "$LLVM_BIN_DIR" || LLVM_BIN_DIR="$(dirname "$(command -v opt)")"
           mkdir -p /home/runner/.local/opt/llvm-toolchain/usr/lib/llvm-18
           ln -sfn "$LLVM_BIN_DIR" /home/runner/.local/opt/llvm-toolchain/usr/lib/llvm-18/bin
-          
+
       - name: Build DEADWEIGHT web client
         run: sudo apt-get update && sudo apt-get install -y clang lld && DEADWEIGHT-src/scripts/build-web.sh "$RUNNER_TEMP/dw-web"
 
