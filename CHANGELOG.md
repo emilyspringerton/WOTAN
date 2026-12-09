@@ -1,3 +1,7 @@
+## 2026-12-09
+
+- fix(gfd): **the auto-deploy now ships the SURVIVAL wasm the page actually fetches** (`SHANKPIT/docs/2026-12-09/WOTAN_AUTO_DEPLOY_REPORT.md`, fix A): CI built to `shankpit-survival.wasm` while `GFD/hamr/nk-host.js` does `fetch("survival.wasm")` from `/GFD/hamr/`, so every green deploy left the fresh blob at a name nothing requests and served the committed 12-03 copy instead. The build now writes `survival.wasm`, the pack step copies it to `$site/GFD/hamr/survival.wasm` and proves it with `cmp` before the tar, and the dead `rm -rf "$site/shankpit"` is gone. Safe without a host rebuild: the fresh module now exports 42 more names (`sva_*`, the SVACTORS view) and has dropped none, and no PARENA commit since `10b65db` touched `stdlib/netkit/host/`. Verified by dry-running the pack step locally against the live 602970-byte build.
+
 ## 2026-12-03
 
 - feat(gfd): **the other heroes in Hamr World are Tab targetable** (PARENA 198ee7b): `survival.wasm` and `nk-host.js` rebuilt (`?v=2026-12-03-target`). Tab now rings the drawn peers as well as the mobs, and an ally spell from the kit on a selected hero goes out by name (`cast refresh Zzzvvi`), which the server resolves in the zone -- the same thing chat did. PARENA `tests/shankpit_survival_target_test.mjs` 9/9; all 16 survival suites pass (475).

@@ -63,14 +63,15 @@ jobs:
       - name: Build DEADWEIGHT web client
         run: DEADWEIGHT-src/scripts/build-web.sh "$RUNNER_TEMP/dw-web"
 
+      # Build to the name the page requests: GFD/hamr/nk-host.js does fetch("survival.wasm") from /GFD/hamr/.
       - name: Build Shankpit Survival WASM
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/shankpit"
           chmod +x PARENA-src/scripts/build_shankpit_survival_wasm.sh PARENA-src/scripts/build_shankpit460_wasm.sh
-          PARENA-src/scripts/build_shankpit_survival_wasm.sh "$RUNNER_TEMP/shankpit/shankpit-survival.wasm"
-          test -s "$RUNNER_TEMP/shankpit/shankpit-survival.wasm"
-          ls -lh "$RUNNER_TEMP/shankpit/shankpit-survival.wasm"
+          PARENA-src/scripts/build_shankpit_survival_wasm.sh "$RUNNER_TEMP/shankpit/survival.wasm"
+          test -s "$RUNNER_TEMP/shankpit/survival.wasm"
+          ls -lh "$RUNNER_TEMP/shankpit/survival.wasm"
 
       - name: Pack the site (tracked files minus ops, scripts, workflows and docs; DEADWEIGHT/ from the fresh build)
         run: |
@@ -82,8 +83,11 @@ jobs:
           rm -rf "$site/DEADWEIGHT" && mkdir -p "$site/DEADWEIGHT"
           cp -r "$RUNNER_TEMP/dw-web"/. "$site/DEADWEIGHT/"
 
-          rm -rf "$site/shankpit" && mkdir -p "$site/shankpit"
-          cp -r "$RUNNER_TEMP/shankpit"/. "$site/GFD/hamr"
+          # Overwrite the committed survival.wasm with the fresh build at the exact path the page fetches, and
+          # prove it landed: the committed copy is the fallback for anything this step misses.
+          mkdir -p "$site/GFD/hamr"
+          cp "$RUNNER_TEMP/shankpit/survival.wasm" "$site/GFD/hamr/survival.wasm"
+          cmp "$RUNNER_TEMP/shankpit/survival.wasm" "$site/GFD/hamr/survival.wasm"
 
           git rev-parse HEAD > "$site/REVISION"
           test -f "$site/index.html"
