@@ -83,7 +83,7 @@ jobs:
           cp -r "$RUNNER_TEMP/dw-web"/. "$site/DEADWEIGHT/"
 
           rm -rf "$site/shankpit" && mkdir -p "$site/shankpit"
-          cp "$RUNNER_TEMP/shankpit/shankpit-survival.wasm" "$site/shankpit/shankpit-survival.wasm"
+          cp -r "$RUNNER_TEMP/shankpit"/. "$site/GFD/hamr"
 
           git rev-parse HEAD > "$site/REVISION"
           test -f "$site/index.html"
