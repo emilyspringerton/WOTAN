@@ -73,6 +73,29 @@ jobs:
           test -s "$RUNNER_TEMP/shankpit/survival.wasm"
           ls -lh "$RUNNER_TEMP/shankpit/survival.wasm"
 
+      # The page host is generated from the same PARENA tree as survival.wasm and calls its exports (and writes the
+      # tables it reads), so they ship as a pair: a fresh wasm beside a hand-copied host is how the cast messages and
+      # the townspeople missed the page (SHANKPIT/docs/2026-12-09/WOTAN_AUTO_DEPLOY_REPORT.md, root cause C).
+      # stdlib/netkit/host/*.prn -> TypeScript -> JavaScript, exactly as PARENA scripts/build_netkit_web.sh does it.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Build the Hamr World page host (nk-host.js)
+        working-directory: PARENA-src
+        run: |
+          set -euo pipefail
+          [ -x ./.parena-bootstrap ] || make .parena-bootstrap >/dev/null
+          w="$(mktemp -d)"
+          mapfile -t SRC < <(grep -v '^#' stdlib/netkit/host/MODULES | grep -v '^$')
+          cat "${SRC[@]}" > "$w/nk_host_all.prn"
+          ./.parena-bootstrap build "$w/nk_host_all.prn" -o "$RUNNER_TEMP/shankpit/nk-host.ts"
+          node scripts/ts_strip.mjs "$RUNNER_TEMP/shankpit/nk-host.ts" "$RUNNER_TEMP/shankpit/nk-host.js"
+          node --check "$RUNNER_TEMP/shankpit/nk-host.js"
+          grep -q 'survival.wasm' "$RUNNER_TEMP/shankpit/nk-host.js"
+          git rev-parse HEAD > "$RUNNER_TEMP/shankpit/PARENA_REVISION"
+          ls -lh "$RUNNER_TEMP/shankpit/nk-host.js"
+
       - name: Pack the site (tracked files minus ops, scripts, workflows and docs; DEADWEIGHT/ from the fresh build)
         run: |
           set -euo pipefail
@@ -88,6 +111,14 @@ jobs:
           mkdir -p "$site/GFD/hamr"
           cp "$RUNNER_TEMP/shankpit/survival.wasm" "$site/GFD/hamr/survival.wasm"
           cmp "$RUNNER_TEMP/shankpit/survival.wasm" "$site/GFD/hamr/survival.wasm"
+          # ...and its host, built from the same PARENA commit. The page's ?v= becomes that commit, so a browser
+          # holding an older host fetches this one.
+          cp "$RUNNER_TEMP/shankpit/nk-host.js" "$site/GFD/hamr/nk-host.js"
+          cmp "$RUNNER_TEMP/shankpit/nk-host.js" "$site/GFD/hamr/nk-host.js"
+          parena_rev="$(cut -c1-12 "$RUNNER_TEMP/shankpit/PARENA_REVISION")"
+          sed -i -E "s/nk-host\.js\?v=[^\"]*/nk-host.js?v=parena-${parena_rev}/" "$site/GFD/hamr/index.html"
+          grep -q "nk-host.js?v=parena-${parena_rev}" "$site/GFD/hamr/index.html"
+          cp "$RUNNER_TEMP/shankpit/PARENA_REVISION" "$site/GFD/hamr/PARENA_REVISION"
 
           git rev-parse HEAD > "$site/REVISION"
           test -f "$site/index.html"
@@ -105,3 +136,23 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 \
               "root@$DEPLOY_HOST" < "$RUNNER_TEMP/site.tgz"
+
+      # The receiver's own probe only asks for GET / == 200 (root cause D): prove the bytes this run built are what the
+      # site now serves, at the URLs the page requests. A unique query string gets past Cloudflare's 4-hour cache.
+      - name: Verify the live site serves this build
+        run: |
+          set -euo pipefail
+          base="https://wotan.okemily.com"; q="ci=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          want_rev="$(git rev-parse HEAD)"
+          for i in 1 2 3 4 5 6; do
+            got_rev="$(curl -fsS "$base/REVISION?$q-$i" || true)"
+            [ "$got_rev" = "$want_rev" ] && break
+            echo "REVISION is '$got_rev', want $want_rev (try $i)"; sleep 10
+          done
+          [ "$got_rev" = "$want_rev" ] || { echo "::error::the site's REVISION is not this commit"; exit 1; }
+          for f in survival.wasm nk-host.js; do
+            want="$(sha256sum < "$RUNNER_TEMP/shankpit/$f" | cut -d' ' -f1)"
+            got="$(curl -fsS "$base/GFD/hamr/$f?$q" | sha256sum | cut -d' ' -f1)"
+            [ "$got" = "$want" ] || { echo "::error::/GFD/hamr/$f is not the file this run built ($got != $want)"; exit 1; }
+            echo "ok: /GFD/hamr/$f is this build ($want)"
+          done
