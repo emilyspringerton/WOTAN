@@ -105,6 +105,13 @@ let survTipY         = -1;
 let survLiveIdle         = 0;
 let survAtmo         = 656640;
 let survSongWait         = 0;
+let survMusLevel         = 0.8;
+let survSongLevel         = 0.8;
+let survDuckLevel         = 0.15;
+let survDuckIn         = 0.5;
+let survSongIn         = 0.2;
+let survDuckOut         = 1.5;
+let survDuckBack         = 2.0;
 let survSfxSeen         = 0;
 let survMobIds      = {};
 let survPosAt         = 0.0;
@@ -4000,6 +4007,23 @@ export function survSongStopBang()       {
     }
 }
 
+export function survMusicDuckBang(param     , t0        , dur        )       {
+    {
+        let back      = (t0 + Math.max(survDuckIn, (dur - survDuckOut)));
+        let nowV      = param.value;
+        param.cancelScheduledValues(t0);
+        param.setValueAtTime(nowV, t0);
+        param.linearRampToValueAtTime(survDuckLevel, (t0 + survDuckIn));
+        param.setValueAtTime(survDuckLevel, back);
+        param.linearRampToValueAtTime(survMusLevel, (back + survDuckBack));
+    }
+}
+
+export function survSongFadeInBang(param     , t0        )       {
+    param.setValueAtTime(0.0, t0);
+    param.linearRampToValueAtTime(survSongLevel, (t0 + survSongIn));
+}
+
 export function survSongSyncBang()       {
     {
         let seq      = survX.sp_song_seq();
@@ -4029,7 +4053,10 @@ export function survSongSyncBang()       {
                     }
                     survSongStopBang();
                     src.buffer = buf;
-                    g.gain.value = 0.8;
+                    survSongFadeInBang(g.gain, survActxNow());
+                    if ((!((survMusGain == null)))) {
+                        survMusicDuckBang(survMusGain.gain, survActxNow(), ((n / rate) - late));
+                    }
                     src.connect(g);
                     g.connect(survActx.destination);
                     src.start(0, late);
@@ -4126,7 +4153,7 @@ export function survMusicSyncBang()       {
     if (((!((survActx == null))) && (survActx.state === "running"))) {
         if ((survMusGain == null)) {
             survMusGain = survActx.createGain();
-            survMusGain.gain.value = 0.8;
+            survMusGain.gain.value = survMusLevel;
             survMusGain.connect(survActx.destination);
         }
         if ((survMusNext < (survActxNow() + 0.03))) {
