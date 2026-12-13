@@ -4593,7 +4593,7 @@ export function survUnescape(s     )         {
 }
 
 export function survActorKind(s        )         {
-    return ((s === "mob") ? 2 : 1);
+    return ((s === "mob") ? 2 : ((s === "npc") ? 3 : 1));
 }
 
 export function survActorState(s        )         {
@@ -4601,7 +4601,7 @@ export function survActorState(s        )         {
 }
 
 export function survActorKey(kind        , id        , nm        )         {
-    return ((kind === 2) ? survHash(("" + "mob:" + id.replace(new RegExp("^mob:(nm-|hnm-)?"), ""))) : survHash(("" + "peer:" + nm)));
+    return ((kind === 2) ? survHash(("" + "mob:" + id.replace(new RegExp("^mob:(nm-|hnm-)?"), ""))) : ((kind === 3) ? survHash(id) : survHash(("" + "peer:" + nm))));
 }
 
 export function survActorsWriteBang(body        , zone        )       {
@@ -5683,6 +5683,41 @@ export function svdPickedBang(text        )       {
     }
 }
 
+export function svuKitIndexOf(id        )         {
+    {
+        let i         = 0;
+        while (true) {
+            if ((i >= svuKitIds.length)) {
+                return -1;
+            } else {
+                if ((("" + ("" + svuKitIds[i]).split(":")[1]) === id)) {
+                    return i;
+                } else {
+                    i = (i + 1);
+                    continue;
+                }
+            }
+            break;
+        }
+    }
+}
+
+export function svuOnSvcastBang(text        )       {
+    {
+        let f      = text.trim().split(" ");
+        let k         = ("" + f[1]);
+        let kind         = ((k === "b") ? 1 : ((k === "g") ? 2 : ((k === "i") ? 3 : ((k === "x") ? 4 : 0))));
+        let h         = svuIget(264);
+        let e         = (272 + ((h & 3) * 16));
+        if ((kind > 0)) {
+            svuIBang(e, kind);
+            svuIBang((e + 4), svuKitIndexOf(("" + f[2])));
+            svuIBang((e + 8), ((f.length > 3) ? svuInt(f[3]) : 0));
+            svuIBang(264, (h + 1));
+        }
+    }
+}
+
 export function svuOnWireBang(text        )          {
     if ((text.startsWith("SVNEAR ") === true)) {
         survOnSvnearBang(text);
@@ -5734,15 +5769,20 @@ export function svuOnWireBang(text        )          {
                                                 svuApplyStatBang(text);
                                                 return true;
                                             } else {
-                                                if ((text.startsWith("SVBUFFS") === true)) {
-                                                    svuApplyBuffsBang(text);
+                                                if ((text.startsWith("SVCAST ") === true)) {
+                                                    svuOnSvcastBang(text);
                                                     return true;
                                                 } else {
-                                                    if ((((text.startsWith("SVKIT ") === true) || (text.startsWith("SVGEAR ") === true)) || ((text.startsWith("SVBAG ") === true) || (text.startsWith("SVSHEET ") === true)))) {
-                                                        svuOnChunkBang(text);
+                                                    if ((text.startsWith("SVBUFFS") === true)) {
+                                                        svuApplyBuffsBang(text);
                                                         return true;
                                                     } else {
-                                                        return false;
+                                                        if ((((text.startsWith("SVKIT ") === true) || (text.startsWith("SVGEAR ") === true)) || ((text.startsWith("SVBAG ") === true) || (text.startsWith("SVSHEET ") === true)))) {
+                                                            svuOnChunkBang(text);
+                                                            return true;
+                                                        } else {
+                                                            return false;
+                                                        }
                                                     }
                                                 }
                                             }
@@ -5759,7 +5799,7 @@ export function svuOnWireBang(text        )          {
 }
 
 export function svuWireP(body        )          {
-    return (((((body.startsWith("SVSTAT ") === true) || ((body.startsWith("SVNEAR ") === true) || (body.startsWith("SVBUFFS") === true))) || (body.startsWith("SVWEATHER ") === true)) || (((body.startsWith("SVDROPS ") === true) || (body.startsWith("SVPICKED ") === true)) || (((body.startsWith("SVITEM ") === true) || (body.startsWith("SVSTATS ") === true)) || (((body.startsWith("SVSHOP ") === true) || (body.startsWith("SVAH ") === true)) || ((body.startsWith("SVJOBS ") === true) || (((body.startsWith("SVAHBOOK ") === true) || (body.startsWith("SVAHMINE ") === true)) || (body.startsWith("SVCRAFT ") === true))))))) || (((body.startsWith("SVKIT ") === true) || (body.startsWith("SVGEAR ") === true)) || ((body.startsWith("SVBAG ") === true) || (body.startsWith("SVSHEET ") === true))));
+    return ((((((body.startsWith("SVSTAT ") === true) || (body.startsWith("SVCAST ") === true)) || ((body.startsWith("SVNEAR ") === true) || (body.startsWith("SVBUFFS") === true))) || (body.startsWith("SVWEATHER ") === true)) || (((body.startsWith("SVDROPS ") === true) || (body.startsWith("SVPICKED ") === true)) || (((body.startsWith("SVITEM ") === true) || (body.startsWith("SVSTATS ") === true)) || (((body.startsWith("SVSHOP ") === true) || (body.startsWith("SVAH ") === true)) || ((body.startsWith("SVJOBS ") === true) || (((body.startsWith("SVAHBOOK ") === true) || (body.startsWith("SVAHMINE ") === true)) || (body.startsWith("SVCRAFT ") === true))))))) || (((body.startsWith("SVKIT ") === true) || (body.startsWith("SVGEAR ") === true)) || ((body.startsWith("SVBAG ") === true) || (body.startsWith("SVSHEET ") === true))));
 }
 
 export function svuTargetId(key        )         {
@@ -5928,6 +5968,10 @@ export function svuRequestsBang()       {
                                                                 if ((kind === 13)) {
                                                                     gfdSendTextBang(((arg === 1) ? "svcraft open" : "svcraft off"));
                                                                 } else {
+                                                                    if ((kind === 14)) {
+                                                                        gfdSendTextBang("svcast stop");
+                                                                    } else {
+                                                                    }
                                                                 }
                                                             }
                                                         }
