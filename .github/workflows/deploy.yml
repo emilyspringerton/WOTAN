@@ -81,7 +81,7 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Build the Hamr World page host (nk-host.js)
+      - name: Build the Hamr World page host (nk-host.js) and the netkit modules it loads
         working-directory: PARENA-src
         run: |
           set -euo pipefail
@@ -93,6 +93,12 @@ jobs:
           node scripts/ts_strip.mjs "$RUNNER_TEMP/shankpit/nk-host.ts" "$RUNNER_TEMP/shankpit/nk-host.js"
           node --check "$RUNNER_TEMP/shankpit/nk-host.js"
           grep -q 'survival.wasm' "$RUNNER_TEMP/shankpit/nk-host.js"
+          # The host also loads netkit.wasm, netkit-lite.wasm and nkterm.wasm at boot (and oui.bin), before SURVIVAL opens, and
+          # calls their exports: build them from the same commit so no part of the set is a stale hand copy.
+          scripts/build_netkit_wasm.sh "$RUNNER_TEMP/shankpit/netkit.wasm"
+          NETKIT_MEM=8388608 scripts/build_netkit_wasm.sh "$RUNNER_TEMP/shankpit/netkit-lite.wasm"
+          scripts/build_netkit_term_wasm.sh "$RUNNER_TEMP/shankpit/nkterm.wasm"
+          scripts/build_netkit_oui.sh "$RUNNER_TEMP/shankpit/oui.bin" >/dev/null
           git rev-parse HEAD > "$RUNNER_TEMP/shankpit/PARENA_REVISION"
           ls -lh "$RUNNER_TEMP/shankpit/nk-host.js"
 
@@ -113,8 +119,10 @@ jobs:
           cmp "$RUNNER_TEMP/shankpit/survival.wasm" "$site/GFD/hamr/survival.wasm"
           # ...and its host, built from the same PARENA commit. The page's ?v= becomes that commit, so a browser
           # holding an older host fetches this one.
-          cp "$RUNNER_TEMP/shankpit/nk-host.js" "$site/GFD/hamr/nk-host.js"
-          cmp "$RUNNER_TEMP/shankpit/nk-host.js" "$site/GFD/hamr/nk-host.js"
+          for f in nk-host.js netkit.wasm netkit-lite.wasm nkterm.wasm oui.bin; do
+            cp "$RUNNER_TEMP/shankpit/$f" "$site/GFD/hamr/$f"
+            cmp "$RUNNER_TEMP/shankpit/$f" "$site/GFD/hamr/$f"
+          done
           parena_rev="$(cut -c1-12 "$RUNNER_TEMP/shankpit/PARENA_REVISION")"
           sed -i -E "s/nk-host\.js\?v=[^\"]*/nk-host.js?v=parena-${parena_rev}/" "$site/GFD/hamr/index.html"
           grep -q "nk-host.js?v=parena-${parena_rev}" "$site/GFD/hamr/index.html"
@@ -150,7 +158,7 @@ jobs:
             echo "REVISION is '$got_rev', want $want_rev (try $i)"; sleep 10
           done
           [ "$got_rev" = "$want_rev" ] || { echo "::error::the site's REVISION is not this commit"; exit 1; }
-          for f in survival.wasm nk-host.js; do
+          for f in survival.wasm nk-host.js netkit.wasm netkit-lite.wasm nkterm.wasm oui.bin; do
             want="$(sha256sum < "$RUNNER_TEMP/shankpit/$f" | cut -d' ' -f1)"
             got="$(curl -fsS "$base/GFD/hamr/$f?$q" | sha256sum | cut -d' ' -f1)"
             [ "$got" = "$want" ] || { echo "::error::/GFD/hamr/$f is not the file this run built ($got != $want)"; exit 1; }
