@@ -182,3 +182,125 @@ function handleIdunaSsoReturn() {
   history.replaceState(null, '', location.pathname + location.search);
   return { token: token, playerID: playerID, displayName: displayName };
 }
+
+// ---- Sign in with a code (a game on itch.io) -------------------------------------------------------------------------------
+// Founder, 2026-12-15: "for the games on wotan we want to make them work on itch.io ... copy paste codes for login so the iam works
+// for itch". A game on itch.io runs in an iframe on itch's own domain: it cannot be sent to IDUNA's login page and back. The itch
+// bundle (scripts/itch-bundle.mjs) sets window.IDUNA_SIGNIN = 'code' and window.IDUNA_API_ORIGIN; then every "Sign in" link opens
+// this dialog instead: open IDUNA's sign-in-code page in a new tab (/api/v1/auth/link: sign in there, copy the code), paste the code
+// here, and IDUNA trades it for the same session the redirect would have handed back (POST /api/v1/auth/link-codes/redeem). The page
+// reloads so the game picks the session up exactly as it does after a redirect. A small corner badge says who is signed in (the
+// WOTAN nav, which does that on the site, is not in an itch build).
+function idunaCodeMode() { return window.IDUNA_SIGNIN === 'code'; }
+function idunaCodeOrigin() {
+  return String(window.IDUNA_API_ORIGIN || idunaConfig().cloudUrl || 'https://iam.okemily.com').replace(/\/+$/, '');
+}
+
+// The code -> {ok, session | error}. Pure apart from fetch, so it is testable on its own.
+function idunaRedeemCode(code) {
+  return fetch(idunaCodeOrigin() + '/api/v1/auth/link-codes/redeem', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: String(code || '') })
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (b) {
+      if (r.ok && b.token && b.player_id) return { ok: true, session: { token: b.token, playerID: b.player_id, displayName: b.display_name || '' } };
+      return { ok: false, error: b.error || ('IDUNA answered ' + r.status + '.') };
+    });
+  }, function () { return { ok: false, error: 'Could not reach IDUNA. Check your connection and try again.' }; });
+}
+
+function idunaCodeStyle() {
+  if (document.getElementById('iduna-code-style')) return;
+  const s = document.createElement('style');
+  s.id = 'iduna-code-style';
+  s.textContent =
+    '#iduna-code-badge{position:fixed;bottom:8px;right:8px;z-index:2147483000;font:13px Spectral,Georgia,serif;background:#fffaf0;' +
+    'color:#2b2418;border:1px solid #d9c79f;padding:6px 10px;box-shadow:0 2px 10px rgba(60,45,20,.12)}' +
+    '#iduna-code-badge button{font:inherit;background:none;border:0;color:#b08a3e;cursor:pointer;padding:0 0 0 6px;text-decoration:underline}' +
+    '#iduna-code-veil{position:fixed;inset:0;z-index:2147483001;background:rgba(30,24,14,.55);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '#iduna-code-box{background:#fffaf0;color:#2b2418;border:1px solid #b08a3e;max-width:400px;width:100%;padding:24px 22px;font:15px Spectral,Georgia,serif}' +
+    '#iduna-code-box h2{font:600 24px "Cormorant Garamond",Georgia,serif;margin:0 0 10px}' +
+    '#iduna-code-box p{margin:0 0 12px;line-height:1.45;color:#5e523d}' +
+    '#iduna-code-box a.iduna-open,#iduna-code-box button{font:inherit;display:inline-block;padding:8px 16px;border:1px solid #b08a3e;' +
+    'background:#b08a3e;color:#fff;cursor:pointer;text-decoration:none}' +
+    '#iduna-code-box button.quiet{background:transparent;color:#b08a3e}' +
+    '#iduna-code-box input{font:20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;width:100%;' +
+    'box-sizing:border-box;padding:8px 10px;border:1px solid #d9c79f;margin:0 0 10px;background:#fff;color:#2b2418}' +
+    '#iduna-code-err{color:#9b3b2a;min-height:1.2em}';
+  document.head.appendChild(s);
+}
+
+function idunaCloseCodeDialog() {
+  const v = document.getElementById('iduna-code-veil');
+  if (v) v.parentNode.removeChild(v);
+}
+
+function idunaOpenCodeDialog() {
+  idunaCodeStyle();
+  idunaCloseCodeDialog();
+  const veil = document.createElement('div');
+  veil.id = 'iduna-code-veil';
+  veil.innerHTML =
+    '<div id="iduna-code-box" role="dialog" aria-modal="true" aria-labelledby="iduna-code-h">' +
+    '<h2 id="iduna-code-h">Sign in with IDUNA</h2>' +
+    '<p>1. Open IDUNA in a new tab, sign in, and copy the code it shows.</p>' +
+    '<p><a class="iduna-open" target="_blank" rel="noopener"></a></p>' +
+    '<p>2. Paste the code here.</p>' +
+    '<form><input id="iduna-code-in" autocomplete="one-time-code" spellcheck="false" placeholder="XXXX-XXXX" aria-label="Sign-in code">' +
+    '<p id="iduna-code-err" role="alert"></p>' +
+    '<button type="submit">Sign in</button> <button type="button" class="quiet" id="iduna-code-cancel">Cancel</button></form></div>';
+  // no maxlength on the box: browsers cut a paste to it before any handler runs (redeem/'s own lesson)
+  const open = veil.querySelector('a.iduna-open');
+  open.href = idunaCodeOrigin() + '/api/v1/auth/link';
+  open.textContent = 'Get a code from IDUNA';
+  veil.addEventListener('click', function (e) { if (e.target === veil) idunaCloseCodeDialog(); });
+  veil.querySelector('#iduna-code-cancel').addEventListener('click', idunaCloseCodeDialog);
+  veil.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') idunaCloseCodeDialog(); });
+  veil.addEventListener('keyup', function (e) { e.stopPropagation(); });
+  veil.querySelector('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const input = veil.querySelector('#iduna-code-in');
+    const err = veil.querySelector('#iduna-code-err');
+    const btn = veil.querySelector('button[type=submit]');
+    err.textContent = '';
+    btn.disabled = true;
+    idunaRedeemCode(input.value).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok) { err.textContent = res.error; input.focus(); return; }
+      setIdunaSession(res.session.token, res.session.playerID, res.session.displayName);
+      location.reload();
+    });
+  });
+  document.body.appendChild(veil);
+  veil.querySelector('#iduna-code-in').focus();
+}
+
+function idunaCodeBadge() {
+  if (!idunaCodeMode() || !document.body) return;
+  idunaCodeStyle();
+  let b = document.getElementById('iduna-code-badge');
+  if (!b) { b = document.createElement('div'); b.id = 'iduna-code-badge'; document.body.appendChild(b); }
+  b.textContent = '';
+  const s = getIdunaSession();
+  const btn = document.createElement('button');
+  if (s) {
+    b.appendChild(document.createTextNode('Signed in as ' + (s.displayName || 'you') + '.'));
+    btn.textContent = 'Sign out';
+    btn.addEventListener('click', function () { clearIdunaSession(); location.reload(); });
+  } else {
+    btn.textContent = 'Sign in with IDUNA';
+    btn.style.paddingLeft = '0';
+    btn.addEventListener('click', idunaOpenCodeDialog);
+  }
+  b.appendChild(btn);
+}
+
+// In code mode every "Sign in" link opens the dialog (capture phase, ahead of the re-pointing handler above).
+document.addEventListener('click', function (e) {
+  if (!idunaCodeMode()) return;
+  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a || !idunaIsLoginLink(a)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  idunaOpenCodeDialog();
+}, true);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', idunaCodeBadge); else idunaCodeBadge();

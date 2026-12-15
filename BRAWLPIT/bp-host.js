@@ -11,6 +11,32 @@ let wasmBytes         = 0;
 let wasmImports         = 0;
 let padsSeen         = 0;
 
+export function idunaOrigin()         {
+    {
+        let o      = window.IDUNA_API_ORIGIN;
+        return (((typeof o) === "string") ? o.replace(new RegExp("/+$"), "") : "");
+    }
+}
+
+export function idunaUrl(path        )         {
+    return ("" + idunaOrigin() + path);
+}
+
+export function idunaWsUrl(path        )         {
+    {
+        let o         = idunaOrigin();
+        let loc      = window.location;
+        return ((o === "") ? ("" + ((loc.protocol === "https:") ? "wss://" : "ws://") + loc.host + path) : ("" + o.replace(new RegExp("^http"), "ws") + path));
+    }
+}
+
+export function wotanUrl(path        )         {
+    {
+        let o      = window.WOTAN_SITE_ORIGIN;
+        return (((typeof o) === "string") ? ("" + o.replace(new RegExp("/+$"), "") + path) : path);
+    }
+}
+
 export function doc()      {
     return document;
 }
@@ -361,14 +387,14 @@ export function jsonOrFail(r     )      {
 }
 
 export function apiGet(path        )      {
-    return fetch(("" + "/api/v1" + path), {"headers": {"Authorization": ("" + "Bearer " + session.token)}}).then(jsonOrFail);
+    return fetch(idunaUrl(("" + "/api/v1" + path)), {"headers": {"Authorization": ("" + "Bearer " + session.token)}}).then(jsonOrFail);
 }
 
 export function ignoreBang(e     )       {
 }
 
 export function signInUrl()      {
-    return ((typeof buildSsoURL !== "undefined") ? buildSsoURL() : "/store.html");
+    return ((typeof buildSsoURL !== "undefined") ? buildSsoURL() : wotanUrl("/store.html"));
 }
 
 export function hatStatusBang(msg     , linkText     , linkHref     )       {
@@ -537,14 +563,14 @@ export function equippedHat(list     )      {
 export function onHats(owned     )       {
     {
         let h      = equippedHat(hatList(owned));
-        ((h == null) ? hatStatusBang("You have no hat equipped yet.", "Pick one in the Hat Store", "/store.html") : useHat(h));
+        ((h == null) ? hatStatusBang("You have no hat equipped yet.", "Pick one in the Hat Store", wotanUrl("/store.html")) : useHat(h));
     }
 }
 
 export function onHatError(e     )       {
     {
         let why         = ("" + e);
-        ((why === "HTTP 404") ? hatStatusBang("This account has no BRAWLPIT character yet, so there is no hat to wear.", "Open the Hat Store", "/store.html") : (((why === "HTTP 401") || (why === "HTTP 403")) ? hatStatusBang("Your sign-in has expired, so your hat could not be loaded.", "Sign in with IDUNA", signInUrl()) : hatStatusBang(("" + "Could not load your equipped hat (" + why + ")."), "", "")));
+        ((why === "HTTP 404") ? hatStatusBang("This account has no BRAWLPIT character yet, so there is no hat to wear.", "Open the Hat Store", wotanUrl("/store.html")) : (((why === "HTTP 401") || (why === "HTTP 403")) ? hatStatusBang("Your sign-in has expired, so your hat could not be loaded.", "Sign in with IDUNA", signInUrl()) : hatStatusBang(("" + "Could not load your equipped hat (" + why + ")."), "", "")));
     }
 }
 
@@ -615,7 +641,7 @@ export function publishHatBang(c2     )       {
         dst.set(data);
         wasm.bp_hat_set(0, 1);
         showBadgeBang(c2);
-        hatStatusBang(("" + "Wearing your Hat Store hat: " + hatName + "."), "Change hat", "/store.html");
+        hatStatusBang(("" + "Wearing your Hat Store hat: " + hatName + "."), "Change hat", wotanUrl("/store.html"));
     }
 }
 

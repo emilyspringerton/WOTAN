@@ -17,6 +17,32 @@ let identBusy          = false;
 let identFallback          = false;
 let ssoPending      = null;
 
+export function idunaOrigin()         {
+    {
+        let o      = window.IDUNA_API_ORIGIN;
+        return (((typeof o) === "string") ? o.replace(new RegExp("/+$"), "") : "");
+    }
+}
+
+export function idunaUrl(path        )         {
+    return ("" + idunaOrigin() + path);
+}
+
+export function idunaWsUrl(path        )         {
+    {
+        let o         = idunaOrigin();
+        let loc      = window.location;
+        return ((o === "") ? ("" + ((loc.protocol === "https:") ? "wss://" : "ws://") + loc.host + path) : ("" + o.replace(new RegExp("^http"), "ws") + path));
+    }
+}
+
+export function wotanUrl(path        )         {
+    {
+        let o      = window.WOTAN_SITE_ORIGIN;
+        return (((typeof o) === "string") ? ("" + o.replace(new RegExp("/+$"), "") + path) : path);
+    }
+}
+
 export function doc()      {
     return document;
 }
@@ -289,7 +315,7 @@ export function now()         {
 }
 
 export function api()         {
-    return "/api/v1/games/bedrockracers";
+    return idunaUrl("/api/v1/games/bedrockracers");
 }
 
 export function jsonOrReject(r     )      {
@@ -436,7 +462,7 @@ export function refreshIdentityBang()       {
 }
 
 export function socketUrl()         {
-    return ("" + ((win().location.protocol === "https:") ? "wss://" : "ws://") + win().location.host + "/api/v1/bedrockracers/play");
+    return idunaWsUrl("/api/v1/bedrockracers/play");
 }
 
 export function onOpen(e     )       {

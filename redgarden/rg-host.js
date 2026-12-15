@@ -21,6 +21,32 @@ let identFallback          = false;
 let ssoPending      = null;
 let playId         = "";
 
+export function idunaOrigin()         {
+    {
+        let o      = window.IDUNA_API_ORIGIN;
+        return (((typeof o) === "string") ? o.replace(new RegExp("/+$"), "") : "");
+    }
+}
+
+export function idunaUrl(path        )         {
+    return ("" + idunaOrigin() + path);
+}
+
+export function idunaWsUrl(path        )         {
+    {
+        let o         = idunaOrigin();
+        let loc      = window.location;
+        return ((o === "") ? ("" + ((loc.protocol === "https:") ? "wss://" : "ws://") + loc.host + path) : ("" + o.replace(new RegExp("^http"), "ws") + path));
+    }
+}
+
+export function wotanUrl(path        )         {
+    {
+        let o      = window.WOTAN_SITE_ORIGIN;
+        return (((typeof o) === "string") ? ("" + o.replace(new RegExp("/+$"), "") + path) : path);
+    }
+}
+
 export function doc()      {
     return document;
 }
@@ -199,7 +225,7 @@ export function installListeners()       {
 }
 
 export function api()         {
-    return "/api/v1/games/redgarden";
+    return idunaUrl("/api/v1/games/redgarden");
 }
 
 export function jsonOrReject(r     )      {
@@ -353,7 +379,7 @@ export function refreshIdentityBang()       {
 }
 
 export function signInUrl()      {
-    return ((typeof buildSsoURL !== "undefined") ? buildSsoURL() : "/account/");
+    return ((typeof buildSsoURL !== "undefined") ? buildSsoURL() : wotanUrl("/account/"));
 }
 
 export function syncWhoBang()       {
@@ -379,7 +405,7 @@ export function syncProfileLinkBang()       {
         let a      = el("rg-profile");
         let id         = ((playId === "") ? identId : playId);
         if ((((!((a == null))) && (!((id === "")))) && (!((id == null))))) {
-            a.href = ("" + "/redgarden/u.html?id=" + id);
+            a.href = wotanUrl(("" + "/redgarden/u.html?id=" + id));
             a.hidden = false;
         }
     }
@@ -394,11 +420,11 @@ export function onStatus(j     )       {
 }
 
 export function refreshStatusQuietBang()       {
-    fetch("/api/v1/redgarden/status").then(jsonOrFail).then(onStatus).catch(ignoreBang);
+    fetch(idunaUrl("/api/v1/redgarden/status")).then(jsonOrFail).then(onStatus).catch(ignoreBang);
 }
 
 export function socketUrl()         {
-    return ("" + ((win().location.protocol === "https:") ? "wss://" : "ws://") + win().location.host + "/api/v1/redgarden/play");
+    return idunaWsUrl("/api/v1/redgarden/play");
 }
 
 export function readWelcomeIdBang(data     )       {

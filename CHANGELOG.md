@@ -1,3 +1,16 @@
+## 2026-12-15
+
+- feat(itch): **WOTAN's games can be uploaded to itch.io and signed in with a copy-paste code** (founder real-time: "for the games on wotan we want to make them work on itch.io we are gonna need bundle uploads and update to iduna to work for copy paste codes for login so the iam works for itch").
+  - **Why a code:** on itch.io a game runs in an iframe on itch's own domain, so it cannot do the SSO redirect to IDUNA and back. In code mode, `js/iduna-sso.js` makes every "Sign in" link open a dialog: open IDUNA's code page in a new tab (`/api/v1/auth/link`: sign in, copy the 8-character code), paste the code, and IDUNA trades it for the same session the redirect would have given (IDUNA f27b0d4). A small corner shows who is signed in and has a Sign out button. Nothing changes on WOTAN itself: code mode is only on when `window.IDUNA_SIGNIN === 'code'`.
+  - **`scripts/itch-bundle.mjs <game|all> [outdir]`:** builds shankpit-460, brawlpit, bedrockracers, redgarden or d2 as an itch HTML5 upload (a folder plus a zip, `index.html` at the root). It:
+    - rewrites the site-absolute `/js/` and `/css/` paths to relative ones, and copies only the files the page names;
+    - drops the WOTAN nav, and points other site links at WOTAN;
+    - injects `IDUNA_API_ORIGIN` / `WOTAN_SITE_ORIGIN` / `IDUNA_SIGNIN` / `IDUNA_CONFIG`.
+  - **`scripts/itch-push.sh <game|all> [--dry-run]`:** pushes the bundle with butler to `ITCH_USER/<project>:html5`.
+  - **The game hosts:** all five rebuilt from PARENA a807297 (`stdlib/iduna/web_api.prn`). Their IDUNA fetches and WebSockets follow `IDUNA_API_ORIGIN`; unset, every URL is exactly what it was.
+  - **Test:** `scripts/itch-browser-test.mjs` (20 checks: real Chromium, the real IDUNA binary, the real bundle served from its own origin with no `/api/` proxy and framed by a third origin). It gets a code on IDUNA's page, rejects a wrong code, pastes the right one sloppily, checks that the game greets the player and that PLAY reaches IDUNA's matchmaking over the cross-origin WebSocket, that the code is spent, and signs out. `shankpit460-browser-test` still 19/19.
+  - **Not done:** the itch.io projects, the butler key and the first push are a person's job; nothing has run on itch.io itself yet. The itch iframe origins IDUNA allows (`html-classic.itch.zone`, `v6p9d9t4.ssl.hwcdn.net`) are from memory and should be checked against a real upload's console. `GFD/` and `DEADWEIGHT/` are not bundled: each has its own client with its own connection.
+
 ## 2026-12-09
 
 - fix(gfd): **the auto-deploy now ships the SURVIVAL wasm the page actually fetches** (`SHANKPIT/docs/2026-12-09/WOTAN_AUTO_DEPLOY_REPORT.md`, fix A): CI built to `shankpit-survival.wasm` while `GFD/hamr/nk-host.js` does `fetch("survival.wasm")` from `/GFD/hamr/`, so every green deploy left the fresh blob at a name nothing requests and served the committed 12-03 copy instead. The build now writes `survival.wasm`, the pack step copies it to `$site/GFD/hamr/survival.wasm` and proves it with `cmp` before the tar, and the dead `rm -rf "$site/shankpit"` is gone. Safe without a host rebuild: the fresh module now exports 42 more names (`sva_*`, the SVACTORS view) and has dropped none, and no PARENA commit since `10b65db` touched `stdlib/netkit/host/`. Verified by dry-running the pack step locally against the live 602970-byte build.
