@@ -1,5 +1,6 @@
 ## 2026-12-15
 
+- fix(itch): **pixel hats in the itch.io builds** (19510a8). IDUNA gives a hat image as its own path (`/api/v1/hats/<id>/image`). `BRAWLPIT/bp-host.js` now sends that path to IDUNA (PARENA ac2db01; the only change to the generated host). `GFD/hat.js` had been sending it to WOTAN and now sends it to `IDUNA_API_ORIGIN` too. `brawlpit-browser-test` unchanged: 22 passed, plus the same 4 failures from this box's local IDUNA probe.
 - feat(itch): **GoblinFoxDragon and Hamr World as itch.io builds** (`itch-bundle.mjs gfd` / `hamr`; the founder's itch.io ask, continued).
   - **GFD terminal:** `GFD/gfd.js` connects to `WOTAN_SITE_ORIGIN`'s `/GFD/ws` when the page names it, and loads `term.wasm` from beside itself. `GFD/hat.js` asks `IDUNA_API_ORIGIN`.
   - **Hamr World:** rebuilt from PARENA b10be7e. Its Sign in button calls the new `idunaSignIn()`, which opens the code dialog in an itch build and redirects everywhere else. It opts out of the corner badge (`<body data-iduna-badge="off">`), which covered its touch buttons; `?v=2026-12-15-itch`. The deploy rebuilds these files anyway; they are committed so an itch bundle is one consistent set.
