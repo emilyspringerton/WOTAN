@@ -11,6 +11,8 @@
 // so the client never echoes locally. Close code 4401 means the token was refused.
 (function () {
   'use strict';
+  // term.wasm sits beside this script: /GFD/ on WOTAN, the bundle root in an itch.io build
+  var TERM_WASM = new URL('term.wasm', (document.currentScript && document.currentScript.src) || location.href).href;
 
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('term'), stage = $('stage'), veil = $('veil'), veilCard = $('veil-card');
@@ -165,7 +167,11 @@
   }
 
   // ---- connection --------------------------------------------------------------------------
-  function wsURL() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/GFD/ws'; }
+  // The MUD is behind WOTAN's /GFD/ws. An itch.io build (scripts/itch-bundle.mjs) is not on WOTAN and names it in WOTAN_SITE_ORIGIN.
+  function wsURL() {
+    if (window.WOTAN_SITE_ORIGIN) return String(window.WOTAN_SITE_ORIGIN).replace(/\/+$/, '').replace(/^http/, 'ws') + '/GFD/ws';
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/GFD/ws';
+  }
 
   function connect() {
     clearTimeout(retryTimer);
@@ -386,7 +392,7 @@
   function boot() {
     loadZoom();
     setState('wait', 'Loading terminal');
-    var url = '/GFD/term.wasm';
+    var url = TERM_WASM;
     var load = (WebAssembly.instantiateStreaming
       ? WebAssembly.instantiateStreaming(fetch(url), {}).catch(function () { return fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); }); })
       : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); }));

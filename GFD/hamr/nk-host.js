@@ -148,6 +148,10 @@ let svcChunks         = 0;
 let svcNext         = 0;
 let svcBody         = "";
 let svdIds      = [];
+let svsayQ      = [];
+let svsayCur      = null;
+let svsaySeq         = 0;
+let survActorIds      = [];
 let svtnOpen         = 0;
 let svtnDismissed         = 0;
 let svtnKind         = 0;
@@ -395,11 +399,16 @@ export function wotanSso()      {
 }
 
 export function wotanSsoOpenBang()          {
-    if ((typeof buildSsoURL !== "undefined")) {
-        win().location.href = buildSsoURL();
+    if ((typeof idunaSignIn !== "undefined")) {
+        idunaSignIn();
         return true;
     } else {
-        return false;
+        if ((typeof buildSsoURL !== "undefined")) {
+            win().location.href = buildSsoURL();
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 
@@ -4644,6 +4653,9 @@ export function survActorsWriteBang(body        , zone        )       {
                     {
                         let f      = ents[i].split(",");
                         if ((f.length === 12)) {
+                            survActorIds[i] = survUnescape(f[0]);
+                        }
+                        if ((f.length === 12)) {
                             {
                                 let e         = (t + (64 + (i * 96)));
                                 let kind         = survActorKind(survUnescape(f[1]));
@@ -4684,6 +4696,7 @@ export function survActorsWriteBang(body        , zone        )       {
                                         break;
                                     }
                                 }
+                                dv.setInt32((e + 80), (survHasP(("" + "+" + f[11] + "+"), "+quest_accept+") ? 1 : 0), true);
                             }
                         }
                     }
@@ -5757,69 +5770,74 @@ export function svuOnSvcastBang(text        )       {
 }
 
 export function svuOnWireBang(text        )          {
-    if ((text.startsWith("SVNEAR ") === true)) {
-        survOnSvnearBang(text);
+    if ((text.startsWith("SVSAY ") === true)) {
+        svsayOnWireBang(text);
         return true;
     } else {
-        if ((text.startsWith("SVDROPS ") === true)) {
-            svdApplyBang(text);
+        if ((text.startsWith("SVNEAR ") === true)) {
+            survOnSvnearBang(text);
             return true;
         } else {
-            if (((text.startsWith("SVSHOP ") === true) || (text.startsWith("SVAH ") === true))) {
-                svuOnChunkBang(text);
+            if ((text.startsWith("SVDROPS ") === true)) {
+                svdApplyBang(text);
                 return true;
             } else {
-                if ((text.startsWith("SVJOBS ") === true)) {
-                    svtnApplyJobsBang(text);
+                if (((text.startsWith("SVSHOP ") === true) || (text.startsWith("SVAH ") === true))) {
+                    svuOnChunkBang(text);
                     return true;
                 } else {
-                    if ((text.startsWith("SVAHBOOK ") === true)) {
-                        svtnApplyBookBang(text);
+                    if ((text.startsWith("SVJOBS ") === true)) {
+                        svtnApplyJobsBang(text);
                         return true;
                     } else {
-                        if ((text.startsWith("SVAHMINE ") === true)) {
-                            svtnApplyMineBang(text);
+                        if ((text.startsWith("SVAHBOOK ") === true)) {
+                            svtnApplyBookBang(text);
                             return true;
                         } else {
-                            if ((text.startsWith("SVSTATS ") === true)) {
-                                svuApplyStatsBang(text);
+                            if ((text.startsWith("SVAHMINE ") === true)) {
+                                svtnApplyMineBang(text);
                                 return true;
                             } else {
-                                if ((text.startsWith("SVITEM ") === true)) {
-                                    {
-                                        let sp      = text.indexOf(" ", 7);
-                                        if ((sp > 0)) {
-                                            svuItemText[text.slice(7, sp)] = text.slice((sp + 1));
-                                        }
-                                        svuTipKey = "";
-                                        return true;
-                                    }
+                                if ((text.startsWith("SVSTATS ") === true)) {
+                                    svuApplyStatsBang(text);
+                                    return true;
                                 } else {
-                                    if ((text.startsWith("SVPICKED ") === true)) {
-                                        svdPickedBang(text);
-                                        return true;
+                                    if ((text.startsWith("SVITEM ") === true)) {
+                                        {
+                                            let sp      = text.indexOf(" ", 7);
+                                            if ((sp > 0)) {
+                                                svuItemText[text.slice(7, sp)] = text.slice((sp + 1));
+                                            }
+                                            svuTipKey = "";
+                                            return true;
+                                        }
                                     } else {
-                                        if ((text.startsWith("SVCRAFT ") === true)) {
-                                            svcOnSvcraftBang(text);
+                                        if ((text.startsWith("SVPICKED ") === true)) {
+                                            svdPickedBang(text);
                                             return true;
                                         } else {
-                                            if ((text.startsWith("SVSTAT ") === true)) {
-                                                svuApplyStatBang(text);
+                                            if ((text.startsWith("SVCRAFT ") === true)) {
+                                                svcOnSvcraftBang(text);
                                                 return true;
                                             } else {
-                                                if ((text.startsWith("SVCAST ") === true)) {
-                                                    svuOnSvcastBang(text);
+                                                if ((text.startsWith("SVSTAT ") === true)) {
+                                                    svuApplyStatBang(text);
                                                     return true;
                                                 } else {
-                                                    if ((text.startsWith("SVBUFFS") === true)) {
-                                                        svuApplyBuffsBang(text);
+                                                    if ((text.startsWith("SVCAST ") === true)) {
+                                                        svuOnSvcastBang(text);
                                                         return true;
                                                     } else {
-                                                        if ((((text.startsWith("SVKIT ") === true) || (text.startsWith("SVGEAR ") === true)) || ((text.startsWith("SVBAG ") === true) || (text.startsWith("SVSHEET ") === true)))) {
-                                                            svuOnChunkBang(text);
+                                                        if ((text.startsWith("SVBUFFS") === true)) {
+                                                            svuApplyBuffsBang(text);
                                                             return true;
                                                         } else {
-                                                            return false;
+                                                            if ((((text.startsWith("SVKIT ") === true) || (text.startsWith("SVGEAR ") === true)) || ((text.startsWith("SVBAG ") === true) || (text.startsWith("SVSHEET ") === true)))) {
+                                                                svuOnChunkBang(text);
+                                                                return true;
+                                                            } else {
+                                                                return false;
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -6009,6 +6027,14 @@ export function svuRequestsBang()       {
                                                                     if ((kind === 14)) {
                                                                         gfdSendTextBang("svcast stop");
                                                                     } else {
+                                                                        if ((kind === 15)) {
+                                                                            svsayTalkBang(arg);
+                                                                        } else {
+                                                                            if ((kind === 16)) {
+                                                                                svsayAnswerBang(arg);
+                                                                            } else {
+                                                                            }
+                                                                        }
                                                                     }
                                                                 }
                                                             }
@@ -6168,6 +6194,166 @@ export function svuChatBang(text        )          {
                     return true;
                 } else {
                     return false;
+                }
+            }
+        }
+    }
+}
+
+export function svsayCols()         {
+    return 56;
+}
+
+export function svsayRows()         {
+    return 5;
+}
+
+export function svsayAscii(s        )         {
+    return s.replace(new RegExp("[\\u2014\\u2013]", "g"), "-").replace(new RegExp("[\\u2018\\u2019]", "g"), "'").replace(new RegExp("[\\u201c\\u201d]", "g"), "\"").replace(new RegExp("[^\\x20-\\x7e]", "g"), "?");
+}
+
+export function svsayWrap(text        )      {
+    {
+        let m      = text.trim().replace(new RegExp("\\s+", "g"), " ").match(new RegExp(("" + "\\S.{0," + (svsayCols() - 1) + "}(?=\\s|$)|\\S{" + svsayCols() + "}"), "g"));
+        return ((m == null) ? [""] : m);
+    }
+}
+
+export function svsayUnesc(s     )         {
+    return svsayAscii(survUnescape(s));
+}
+
+export function svsayOnWireBang(text        )       {
+    {
+        let f      = text.split(" ");
+        let name         = svsayUnesc(f[2]);
+        let lines      = svsayWrap(svsayUnesc(f[3]));
+        let opts      = [];
+        let npages      = Math.max(1, Math.ceil((lines.length / svsayRows())));
+        {
+            let k         = 4;
+            while (true) {
+                if ((k < f.length)) {
+                    {
+                        let o         = svsayUnesc(f[k]);
+                        let eq      = o.indexOf("=");
+                        if ((eq > 0)) {
+                            opts.push({"label": o.slice(0, eq).slice(0, 39), "cmd": o.slice((eq + 1))});
+                        }
+                        k = (k + 1);
+                        continue;
+                    }
+                }
+                break;
+            }
+        }
+        {
+            let p         = 0;
+            while (true) {
+                if ((p < npages)) {
+                    svsayQ.push({"name": name.slice(0, 31), "text": lines.slice((p * svsayRows()), ((p + 1) * svsayRows())).join("\n"), "opts": ((p === (npages - 1)) ? opts.slice(0, 6) : [])});
+                    p = (p + 1);
+                    continue;
+                }
+                break;
+            }
+        }
+        ((svsayCur == null) ? svsayNextBang() : svsayMoreBang());
+    }
+}
+
+export function svsayBox()         {
+    return survX.sp_svsay_tab();
+}
+
+export function svsayPutBang(dv     , a        , s        , max        )       {
+    {
+        let k         = 0;
+        while (true) {
+            if ((k < max)) {
+                dv.setUint8((a + k), ((k < s.length) ? (s.charCodeAt(k) & 127) : 0));
+                k = (k + 1);
+                continue;
+            }
+            break;
+        }
+    }
+}
+
+export function svsayMoreBang()       {
+    if (((typeof survX.sp_svsay_tab) === "function")) {
+        survView().setInt32((svsayBox() + 12), svsayQ.length, true);
+    }
+}
+
+export function svsayNextBang()       {
+    if (((typeof survX.sp_svsay_tab) === "function")) {
+        {
+            let dv      = survView();
+            let b         = svsayBox();
+            if ((svsayQ.length === 0)) {
+                svsayCur = null;
+                dv.setInt32((b + 4), 0, true);
+            } else {
+                {
+                    let p      = svsayQ.shift();
+                    let opts      = p.opts;
+                    svsayCur = p;
+                    dv.setInt32((b + 4), 1, true);
+                    dv.setInt32((b + 8), opts.length, true);
+                    dv.setInt32((b + 12), svsayQ.length, true);
+                    svsayPutBang(dv, (b + 16), p.name, 32);
+                    svsayPutBang(dv, (b + 48), p.text, 480);
+                    {
+                        let k         = 0;
+                        while (true) {
+                            if ((k < 6)) {
+                                svsayPutBang(dv, (b + (528 + (k * 40))), ((k < opts.length) ? opts[k].label : ""), 40);
+                                k = (k + 1);
+                                continue;
+                            }
+                            break;
+                        }
+                    }
+                    svsaySeq = (svsaySeq + 1);
+                    dv.setInt32(b, svsaySeq, true);
+                }
+            }
+        }
+    }
+}
+
+export function svsayCloseBang()       {
+    svsayQ.splice(0, svsayQ.length);
+    svsayNextBang();
+}
+
+export function svsayTalkBang(i        )       {
+    {
+        let id      = survActorIds[i];
+        if ((((typeof id) === "string") && (id.startsWith("npc:") === true))) {
+            gfdSendTextBang(("" + "talk " + id.slice(4)));
+        }
+    }
+}
+
+export function svsayAnswerBang(arg        )       {
+    if ((arg === -2)) {
+        svsayCloseBang();
+    } else {
+        if ((arg === -1)) {
+            svsayNextBang();
+        } else {
+            {
+                let o      = ((svsayCur == null) ? null : svsayCur.opts[arg]);
+                svsayCloseBang();
+                if (((!((o == null))) && ((typeof o) === "object"))) {
+                    {
+                        let cmd      = o.cmd;
+                        if ((cmd.length > 0)) {
+                            gfdSendTextBang(cmd);
+                        }
+                    }
                 }
             }
         }
@@ -7440,13 +7626,20 @@ export function gfdWsClose(e     )       {
     }
 }
 
+export function gfdWsUrl()         {
+    {
+        let o      = win().WOTAN_SITE_ORIGIN;
+        return (((typeof o) === "string") ? ("" + o.replace(new RegExp("/+$"), "").replace(new RegExp("^http"), "ws") + "/GFD/ws") : "wss://wotan.okemily.com/GFD/ws");
+    }
+}
+
 export function onGfdResume(e     )       {
     {
         let s      = gfdSso();
         if ((!((s == null)))) {
             {
                 let g      = gfdNewSessionBang("ws", "");
-                let ws      = new WebSocket("wss://wotan.okemily.com/GFD/ws");
+                let ws      = new WebSocket(gfdWsUrl());
                 gfdAuto = true;
                 gfdRetryCancelBang();
                 gfdRetryWireBang();

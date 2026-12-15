@@ -275,7 +275,8 @@ function idunaOpenCodeDialog() {
 }
 
 function idunaCodeBadge() {
-  if (!idunaCodeMode() || !document.body) return;
+  // a page with its own signed-in state and sign-in button (Hamr World) opts out: <body data-iduna-badge="off">
+  if (!idunaCodeMode() || !document.body || document.body.getAttribute('data-iduna-badge') === 'off') return;
   idunaCodeStyle();
   let b = document.getElementById('iduna-code-badge');
   if (!b) { b = document.createElement('div'); b.id = 'iduna-code-badge'; document.body.appendChild(b); }
@@ -292,6 +293,13 @@ function idunaCodeBadge() {
     btn.addEventListener('click', idunaOpenCodeDialog);
   }
   b.appendChild(btn);
+}
+
+// Sign in from code (a game host with a button, not a link: PARENA netkit's wotan-sso-open!): the code dialog in an itch.io build,
+// IDUNA's sign-in page otherwise.
+function idunaSignIn() {
+  if (idunaCodeMode()) { idunaOpenCodeDialog(); return; }
+  location.href = buildSsoURL();
 }
 
 // In code mode every "Sign in" link opens the dialog (capture phase, ahead of the re-pointing handler above).

@@ -264,13 +264,13 @@ Twitch mark) only for players who opted in, and rank badges say "Leaderboard-mat
 
 ## WOTAN's games on itch.io (2026-12-15)
 
-The five WOTAN game clients (shankpit-460, BRAWLPIT, Bedrock Racers, Red Garden, D2) can be packaged as itch.io HTML5 uploads, still talking to IDUNA for matchmaking, play and accounts.
+The WOTAN game clients (shankpit-460, BRAWLPIT, Bedrock Racers, Red Garden, D2, and GoblinFoxDragon's terminal and Hamr World) can be packaged as itch.io HTML5 uploads, still talking to IDUNA for matchmaking, play and accounts.
 
 - **Bundle:** `node scripts/itch-bundle.mjs <game|all> [outdir]` (default `build/itch/`) writes `<game>/` and `<game>-itch.zip`, with `index.html` at the root as itch.io wants it. The page config points the game at `https://iam.okemily.com` (`ITCH_IDUNA_ORIGIN` / `ITCH_WOTAN_ORIGIN` override the defaults). The wasm and the generated host are copied unchanged.
 - **Upload:** `ITCH_USER=... BUTLER_API_KEY=... scripts/itch-push.sh <game|all>` (butler, channel `html5`; `--dry-run` prints the commands). Each itch project has to be created once by hand (kind HTML, "played in the browser").
 - **Sign-in:** a game in an itch iframe cannot redirect to IDUNA and back, so it signs in with a code. "Sign in with IDUNA" opens IDUNA's code page in a new tab (`/api/v1/auth/link`), the player pastes the 8-character code back into the game, and IDUNA swaps it for the usual session. Codes are single use and last 10 minutes.
-- **Tested:** `scripts/itch-browser-test.mjs` (20 checks): real Chromium, the real IDUNA binary, and the bundle on its own origin inside an iframe on a third origin, so it is cross-origin the way itch.io is.
-- **Not yet verified on itch.io itself.** The itch CDN origins IDUNA allows by CORS need checking against a real upload. Not bundled: `GFD/` and `DEADWEIGHT/`.
+- **Tested:** `scripts/itch-browser-test.mjs` (20 checks, shankpit-460) and `scripts/itch-gfd-browser-test.mjs` (16, against the real MUD too). Both use real Chromium and the real IDUNA binary, with the bundle on its own origin inside an iframe on a third origin, so it is cross-origin the way itch.io is.
+- **Not yet verified on itch.io itself.** The itch CDN origins IDUNA allows by CORS need checking against a real upload. Not bundled: `DEADWEIGHT/` (its `/DEADWEIGHT/ws` route still 404s on WOTAN itself). The GFD clients need the MUD to allow the itch origins (GoblinFoxDragon f475bb3 or later).
 
 ## Redeem a code, and the account overview (2026-10-16)
 Founder real-time: "we need an affordance under the user profile for redeem a code ... it should enable founder mode in

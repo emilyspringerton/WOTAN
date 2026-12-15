@@ -2,7 +2,7 @@
 // scripts/itch-bundle.mjs -- a WOTAN game as an itch.io HTML5 upload (founder real-time 2026-12-15: "for the games on wotan we want to
 // make them work on itch.io we are gonna need bundle uploads").
 //
-//   node scripts/itch-bundle.mjs <game|all> [outdir]       games: shankpit-460, brawlpit, bedrockracers, redgarden, d2
+//   node scripts/itch-bundle.mjs <game|all> [outdir]       games: shankpit-460, brawlpit, bedrockracers, redgarden, d2, gfd, hamr
 //   -> <outdir>/<game>/ (index.html at the root, as itch.io wants it) and <outdir>/<game>-itch.zip (upload that, or push the folder
 //      with scripts/itch-push.sh)
 //
@@ -28,6 +28,8 @@ export const GAMES = {
   bedrockracers: { dir: 'bedrockracers', entry: 'index.html' },
   redgarden: { dir: 'redgarden', entry: 'play.html' },
   d2: { dir: 'd2', entry: 'play.html' },
+  gfd: { dir: 'GFD', entry: 'index.html' },          // the GoblinFoxDragon terminal (the MUD, over WOTAN's /GFD/ws)
+  hamr: { dir: 'GFD/hamr', entry: 'index.html' },    // Hamr World, the GFD GUI (PARENA netkit host + SURVIVAL wasm)
 };
 const IDUNA = process.env.ITCH_IDUNA_ORIGIN || 'https://iam.okemily.com';
 const WOTAN = process.env.ITCH_WOTAN_ORIGIN || 'https://wotan.okemily.com';
@@ -49,9 +51,13 @@ export function rewritePage(html, opts = {}) {
   out = out.replace(/(\s(?:src|href)=")([^"]*)"/g, (m, pre, url) => {
     if (!url || isExternal(url)) return m;
     if (/^\/(js|css)\//.test(url)) { files.add(url.slice(1)); return pre + url.slice(1) + '"'; }
+    if (opts.dir && url.startsWith('/' + opts.dir + '/')) return pre + url.slice(opts.dir.length + 2) + '"'; // the game's own folder
     if (url.startsWith('/')) return pre + (opts.wotan || WOTAN) + url + '"';
     return m; // relative to the game's own folder: copied with it
   });
+  // a link to a WOTAN page leaves the game: open it in a tab instead of inside itch.io's frame
+  const site = (opts.wotan || WOTAN).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  out = out.replace(new RegExp('<a\\b(?![^>]*\\btarget=)([^>]*\\bhref="' + site + '[^"]*"[^>]*)>', 'g'), '<a target="_blank" rel="noopener"$1>');
   out = out.replace(/<head>/i, '<head>\n' + configScript(opts.iduna, opts.wotan));
   return { html: out, files: [...files] };
 }
@@ -81,7 +87,7 @@ export function bundle(game, outdir) {
     if (!fs.statSync(p).isFile() || f.endsWith('.html') || f.endsWith('.md')) continue;
     fs.copyFileSync(p, path.join(dst, f));
   }
-  const { html, files } = rewritePage(fs.readFileSync(path.join(src, g.entry), 'utf8'));
+  const { html, files } = rewritePage(fs.readFileSync(path.join(src, g.entry), 'utf8'), { dir: g.dir });
   const all = new Set(files);
   for (const f of files) if (f.endsWith('.css')) cssDeps(f).forEach((d) => all.add(d));
   for (const f of all) {

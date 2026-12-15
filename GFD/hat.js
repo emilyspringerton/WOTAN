@@ -8,7 +8,8 @@
   var s = getIdunaSession();
   if (!s) return;
   function get(path) {
-    return fetch('/api/v1' + path, { headers: { Authorization: 'Bearer ' + s.token } })
+    // an itch.io build (scripts/itch-bundle.mjs) is not on WOTAN: IDUNA is named in window.IDUNA_API_ORIGIN
+    return fetch(String(window.IDUNA_API_ORIGIN || '').replace(/\/+$/, '') + '/api/v1' + path, { headers: { Authorization: 'Bearer ' + s.token } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   get('/characters/by-player/' + encodeURIComponent(s.playerID)).then(function (c) {
@@ -17,7 +18,7 @@
     var list = Array.isArray(owned) ? owned : (owned && (owned.hats || owned.items)) || [];
     var hat = list.filter(function (o) { return o.equipped; })[0];
     if (!hat || !hat.image_url) return;
-    img.src = hat.image_url;
+    img.src = /^\//.test(hat.image_url) && window.WOTAN_SITE_ORIGIN ? String(window.WOTAN_SITE_ORIGIN).replace(/\/+$/, '') + hat.image_url : hat.image_url;
     box.title = 'Current Hat: ' + hat.name;
     box.hidden = false;
   }).catch(function () { /* leave hidden */ });
