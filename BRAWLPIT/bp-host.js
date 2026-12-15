@@ -378,6 +378,10 @@ export function onDuck(bmp     )       {
     }
 }
 
+export function hatImageUrl(u        )         {
+    return (u.startsWith("/") ? idunaUrl(u) : u);
+}
+
 export function encode(s     )      {
     return encodeURIComponent(s);
 }
@@ -596,7 +600,7 @@ export function putHatNameBang(name     )       {
 export function useHat(h     )       {
     hatName = h.name;
     putHatNameBang(hatName);
-    (h.image_url ? fetch(h.image_url).then(blobOf).then(decodeBitmap).then(onBitmap).catch(onHatImageError) : rasterizeArtBang(h));
+    (h.image_url ? fetch(hatImageUrl(h.image_url)).then(blobOf).then(decodeBitmap).then(onBitmap).catch(onHatImageError) : rasterizeArtBang(h));
 }
 
 export function onHatImageError(e     )       {

@@ -18,7 +18,8 @@
     var list = Array.isArray(owned) ? owned : (owned && (owned.hats || owned.items)) || [];
     var hat = list.filter(function (o) { return o.equipped; })[0];
     if (!hat || !hat.image_url) return;
-    img.src = /^\//.test(hat.image_url) && window.WOTAN_SITE_ORIGIN ? String(window.WOTAN_SITE_ORIGIN).replace(/\/+$/, '') + hat.image_url : hat.image_url;
+    // IDUNA gives a pixel hat's image as its own path (/api/v1/hats/<id>/image): IDUNA's, not this page's, in an itch.io build
+    img.src = /^\//.test(hat.image_url) ? String(window.IDUNA_API_ORIGIN || '').replace(/\/+$/, '') + hat.image_url : hat.image_url;
     box.title = 'Current Hat: ' + hat.name;
     box.hidden = false;
   }).catch(function () { /* leave hidden */ });
